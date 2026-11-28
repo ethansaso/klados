@@ -1,4 +1,5 @@
 import { storage } from "../../storage";
+import { IMMUTABLE_CACHE_CONTROL } from "../../storage/utils";
 import {
   findUserByIdOrUsername,
   listUsersAdminViewPage,
@@ -106,7 +107,7 @@ async function uploadAvatarObject(
     key,
     body: avatar.body,
     contentType: avatar.contentType,
-    cacheControl: "public, max-age=31536000, immutable",
+    cacheControl: IMMUTABLE_CACHE_CONTROL,
   });
 
   return key;

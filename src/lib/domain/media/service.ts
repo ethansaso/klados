@@ -3,7 +3,11 @@ import { v4 as uuidv4 } from "uuid";
 import { db } from "../../../../db/client";
 import { storage } from "../../storage";
 import { mediaVariantKeys } from "../../storage/mediaSizes";
-import type { SupportedImageType } from "../../storage/utils";
+import {
+  IMMUTABLE_CACHE_CONTROL,
+  type SupportedImageType,
+} from "../../storage/utils";
+import { renderVariants } from "./renderVariants";
 import {
   bulkInsertMedia,
   deleteMediaById,
@@ -12,7 +16,6 @@ import {
   selectMediaById,
   updateMediaById,
 } from "./repo";
-import { renderVariants } from "./renderVariants";
 import type {
   InsertMediaArgs,
   MediaDTO,
@@ -77,6 +80,7 @@ export async function listMedia(args: {
  *
  * 1) Computes a SHA-256 hash of the body
  * 2) If a media row with that hash already exists, return w/o insert, and flag `alreadyExisted`. Submitted metadata is NOT applied in this case.
+ *    Similarly, repeats within the batch get the first copy's new row and metadata.
  * 3) Otherwise, write every stored size under a UUID-based base key and insert a new media row
  *
  * Guarantees order of items.
@@ -91,13 +95,16 @@ export async function uploadMedia(
   );
   const existing = await selectMediaByContentHashes(hashes);
 
-  // Determine which inputs are genuinely new.
+  // Determine which inputs are genuinely new. Repeats within the batch share
+  // first copy's row.
   type NewItem = { index: number; hash: string; input: UploadMediaInput };
   const newItems: NewItem[] = [];
+  const newHashes = new Set<string>();
   for (let i = 0; i < inputs.length; i++) {
     const hash = hashes[i]!;
     const input = inputs[i]!;
-    if (!existing.has(hash)) {
+    if (!existing.has(hash) && !newHashes.has(hash)) {
+      newHashes.add(hash);
       newItems.push({ index: i, hash, input });
     }
   }
@@ -119,6 +126,7 @@ export async function uploadMedia(
             key: file.key,
             body: file.body,
             contentType: file.contentType,
+            cacheControl: IMMUTABLE_CACHE_CONTROL,
           }),
         ),
       );
