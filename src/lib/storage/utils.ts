@@ -9,6 +9,9 @@ export const SUPPORTED_IMAGE_TYPES = [
   "image/svg+xml",
 ] as const;
 
+/** For objects written once under a fresh key and never overwritten. */
+export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+
 /* Map of content type to extension */
 const extMap: Record<(typeof SUPPORTED_IMAGE_TYPES)[number], string> = {
   "image/jpeg": "jpg",

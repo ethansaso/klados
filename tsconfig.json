@@ -16,6 +16,7 @@
     "noEmit": true,
 
     "jsx": "react-jsx",
+    "types": ["node"]
   },
   "include": ["src", "vite-env.d.ts", ".temp/traits"]
 }
