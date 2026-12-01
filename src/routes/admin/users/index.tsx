@@ -11,10 +11,7 @@ import {
 } from "react-icons/pi";
 import { ResponsiveTooltip } from "../../../components/ResponsiveTooltip";
 import type { UserDTO } from "../../../lib/domain/users/types";
-import {
-  userQueryOptions,
-  usersAdminViewQueryOptions,
-} from "../../../lib/queries/users";
+import { usersAdminViewQueryOptions } from "../../../lib/queries/users";
 import { banUserAdminFn } from "../../../lib/server-fns/users/banUserAdminFn";
 import { setCuratorAdminFn } from "../../../lib/server-fns/users/setCuratorAdminFn";
 import { unbanUserAdminFn } from "../../../lib/server-fns/users/unbanUserAdminFn";
@@ -53,7 +50,6 @@ function RouteComponent() {
 
   const invalidate = async (userId: string) => {
     await qc.invalidateQueries({ queryKey: ["users"] });
-    await qc.invalidateQueries(userQueryOptions(userId));
   };
 
   const handleBanUser = async (userId: string) => {

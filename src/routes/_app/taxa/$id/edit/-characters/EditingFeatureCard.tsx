@@ -119,7 +119,6 @@ export const EditingFeatureCard = memo(
 
     const { data, isLoading, isError } = useQuery({
       ...featureQueryOptions(feature.featureId),
-      staleTime: 5_000,
       refetchOnWindowFocus: true,
     });
 

@@ -30,12 +30,13 @@ export const usersAdminViewQueryOptions = (page: number, pageSize: number) =>
   });
 
 /**
- * Query options for fetching a single user by ID.
+ * Query options for fetching a single user by username.
+ * The "name" segment keeps keys clear of `["users", "me"]` and `["users", "admin", ...]`.
  */
-export const userQueryOptions = (id: string) =>
+export const userQueryOptions = (username: string) =>
   queryOptions<UserDTO>({
-    queryKey: ["users", id],
-    queryFn: () => getUserFn({ data: { id } }),
+    queryKey: ["users", "name", username],
+    queryFn: () => getUserFn({ data: { id: username } }),
   });
 
 /**
