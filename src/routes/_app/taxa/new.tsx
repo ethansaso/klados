@@ -40,6 +40,7 @@ import {
 import {
   gbifCandidatesQueryOptions,
   inatCandidatesQueryOptions,
+  inatTaxonImportQueryOptions,
 } from "../../../lib/queries/externalTaxa";
 import { taxonQueryOptions } from "../../../lib/queries/taxa";
 import { createTaxonDraftFn } from "../../../lib/server-fns/taxa/createTaxonDraftFn";
@@ -48,9 +49,10 @@ import { taxonParams } from "../../../lib/utils/formatting/taxonUrl";
 import { getErrorMessage } from "../../../lib/utils/getErrorMessage";
 import { routeSeo } from "../../../lib/utils/head/routeSeo";
 import { toast } from "../../../lib/utils/toast";
+import { selectInatPhotos } from "./$id/edit/-media/InatPhotoSelectModal";
 import { ExternalMatchRow } from "./-components/ExternalMatchRow";
 import { ParentTaxonCombobox } from "./-components/ParentTaxonCombobox";
-import { importFromInat, type InatImport } from "./-external/importFromInat";
+import type { InatTaxonImport } from "./-external/inat";
 import { useExternalMatch } from "./-hooks/useExternalMatch";
 
 const SUBMIT_LABELS = {
@@ -124,6 +126,13 @@ function RouteComponent() {
     lineage,
   );
   const matchesSettled = gbif.isSettled && inat.isSettled;
+  const inatId = inat.selected?.id ?? null;
+
+  // ! Prefetch so photo picker opens without loading
+  useQuery({
+    ...inatTaxonImportQueryOptions(inatId ?? 0),
+    enabled: inatId !== null,
+  });
 
   const onSubmit: SubmitHandler<CreateTaxonInput> = async ({
     acceptedName,
@@ -131,19 +140,28 @@ function RouteComponent() {
     parentId,
   }) => {
     const sourceGbifId = gbif.selected?.id ?? null;
-    const sourceInatId = inat.selected?.id ?? null;
 
     try {
       // A failed import still creates the draft, just without names/media
-      let imported: InatImport | null = null;
+      let imported: InatTaxonImport | null = null;
       let importError: string | null = null;
-      if (sourceInatId !== null) {
+      let mediaIds: number[] = [];
+      if (inatId !== null) {
         setPhase("importing");
         try {
-          imported = await importFromInat(sourceInatId);
-          qc.invalidateQueries({ queryKey: ["media"] });
+          imported = await qc.fetchQuery(inatTaxonImportQueryOptions(inatId));
         } catch (error) {
           importError = getErrorMessage(error);
+        }
+        if (imported && imported.photos.length === 0) {
+          toast({
+            description: "No iNaturalist photos with usable licenses found.",
+          });
+        } else if (imported) {
+          const picked = await selectInatPhotos(inatId);
+          // Dismissing the picker cancels creation
+          if (!picked) return;
+          mediaIds = picked.map((m) => m.id);
         }
       }
 
@@ -154,9 +172,9 @@ function RouteComponent() {
           rank,
           parentId,
           sourceGbifId,
-          sourceInatId,
+          sourceInatId: inatId,
           names: imported?.names,
-          mediaIds: imported?.mediaIds,
+          mediaIds,
         },
       });
 
@@ -164,16 +182,14 @@ function RouteComponent() {
       toast({
         description: `Successfully created draft for ${formatTaxonName(res.rank, res.acceptedName)}${
           imported
-            ? `. Imported ${imported.names.length} names and ${imported.mediaIds.length} photos from iNaturalist.`
+            ? `. Imported ${imported.names.length} names and ${mediaIds.length} photos from iNaturalist.`
             : ""
         }`,
         variant: "success",
       });
-      if (importError || imported?.failedPhotoCount) {
+      if (importError) {
         toast({
-          description: importError
-            ? `Couldn't import from iNaturalist: ${importError}`
-            : `${imported!.failedPhotoCount} iNaturalist photo(s) couldn't be uploaded.`,
+          description: `Couldn't import from iNaturalist: ${importError}`,
           variant: "error",
         });
       }
@@ -301,8 +317,8 @@ function RouteComponent() {
                     />
                   </Box>
                   <Text as="p" size="1" color="gray" mt="2">
-                    Names and photos are imported from the iNaturalist match
-                    when the draft is created.
+                    Names are imported from the iNaturalist match when the draft
+                    is created, and you choose which photos to import.
                   </Text>
                 </Box>
 
