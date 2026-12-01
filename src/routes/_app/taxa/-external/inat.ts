@@ -8,7 +8,7 @@ import type { UploadMediaWireItem } from "../../../../lib/domain/media/validatio
 import type { NameItem } from "../../../../lib/domain/taxon-names/validation";
 import {
   INAT_API_URL,
-  mediumToOpenDataOriginalUrl,
+  resizeOpenDataPhotoUrl,
 } from "../../../../lib/external/inat";
 import type { ExternalCandidate } from "./types";
 
@@ -29,6 +29,14 @@ export type InatTaxonImport = {
 };
 
 type InatRawName = z.infer<typeof InatRawNameSchema>;
+
+type InatRawPhoto = {
+  id: number;
+  mediumUrl: string;
+  licenseCode: string | null;
+  owner: string;
+  name: string | undefined;
+};
 
 export const INTERNAL_RANK_TO_INAT_MAPPING: Record<TaxonRank, string | null> = {
   kingdom: "kingdom",
@@ -61,6 +69,8 @@ export const INTERNAL_RANK_TO_INAT_MAPPING: Record<TaxonRank, string | null> = {
 
 const SUGGEST_LIMIT = 5;
 const MAX_PHOTOS = 9;
+/** Slack for observations skipped as duplicates or unusable. */
+const FALLBACK_OBSERVATION_LIMIT = MAX_PHOTOS * 2;
 
 const ALLOWED_LICENSES = MEDIA_LICENSES.filter(
   (l) => l !== "all-rights-reserved",
@@ -112,6 +122,26 @@ const InatPhotosResponseSchema = z.object({
           }),
         )
         .optional(),
+    }),
+  ),
+});
+
+const InatObservationsResponseSchema = z.object({
+  results: z.array(
+    z.object({
+      taxon: z.object({ name: z.string() }).nullable().optional(),
+      user: z.object({
+        login: z.string(),
+        name: z.string().nullable().optional(),
+      }),
+      photos: z.array(
+        z.object({
+          id: z.number(),
+          url: z.string().nullable(),
+          license_code: z.string().nullable(),
+          hidden: z.boolean().optional(),
+        }),
+      ),
     }),
   ),
 });
@@ -178,6 +208,19 @@ export async function fetchInatImport(
       "Failed to parse iNaturalist response. Please contact Klados developers.",
     );
   }
+  if (photos.length < MAX_PHOTOS) {
+    // Best-effort: cover photos and names stand on their own
+    const fallback = await fetchObservationPhotos(inatId, signal).catch(
+      () => [],
+    );
+    const seen = new Set(photos.map((p) => p.source));
+    for (const p of fallback) {
+      if (photos.length >= MAX_PHOTOS) break;
+      if (seen.has(p.source)) continue;
+      seen.add(p.source);
+      photos.push(p);
+    }
+  }
   return { names: parseInatNames(data), photos };
 }
 
@@ -213,22 +256,71 @@ function parseInatPhotos(data: unknown): InatPhoto[] | null {
   const taxon = parsed.data.results[0];
 
   return (taxon?.taxon_photos ?? [])
-    .flatMap(({ photo: p }) => {
-      const lic = AllowedLicenseSchema.safeParse(p.license_code);
-      const originalUrl = mediumToOpenDataOriginalUrl(p.medium_url);
-      if (!lic.success || !originalUrl) return [];
-      return [
-        {
-          previewUrl: p.medium_url,
-          originalUrl,
-          license: lic.data,
-          owner: p.attribution_name ?? "",
-          source: `https://www.inaturalist.org/photos/${p.id}`,
-          name: taxon?.name,
-        } satisfies InatPhoto,
-      ];
-    })
+    .flatMap(({ photo: p }) =>
+      toInatPhoto({
+        id: p.id,
+        mediumUrl: p.medium_url,
+        licenseCode: p.license_code,
+        owner: p.attribution_name ?? "",
+        name: taxon?.name,
+      }),
+    )
     .slice(0, MAX_PHOTOS);
+}
+
+/** First photos of the most-faved research-grade observations, usably-licensed only. */
+async function fetchObservationPhotos(
+  inatId: number,
+  signal?: AbortSignal,
+): Promise<InatPhoto[]> {
+  const url = new URL(`${INAT_API_URL}/observations`);
+  url.searchParams.set("taxon_id", String(inatId));
+  url.searchParams.set("quality_grade", "research");
+  url.searchParams.set("photos", "true");
+  // Matches any photo; the first photo's license is checked below
+  url.searchParams.set(
+    "photo_license",
+    ALLOWED_LICENSES.filter((l) => l !== "unknown").join(","),
+  );
+  url.searchParams.set("order_by", "votes");
+  url.searchParams.set("per_page", String(FALLBACK_OBSERVATION_LIMIT));
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`iNaturalist lookup failed: ${res.status}`);
+  const parsed = InatObservationsResponseSchema.safeParse(await res.json());
+  if (!parsed.success) return [];
+
+  return parsed.data.results.flatMap((o) => {
+    const p = o.photos[0];
+    const mediumUrl =
+      p?.url && !p.hidden && resizeOpenDataPhotoUrl(p.url, "square", "medium");
+    if (!p || !mediumUrl) return [];
+    return toInatPhoto({
+      id: p.id,
+      mediumUrl,
+      licenseCode: p.license_code,
+      // Matches how iNat fills `attribution_name` on taxon photos
+      owner: o.user.name || o.user.login,
+      name: o.taxon?.name,
+    });
+  });
+}
+
+/** Empty unless usably licensed and on Open Data. */
+function toInatPhoto(p: InatRawPhoto): InatPhoto[] {
+  const lic = AllowedLicenseSchema.safeParse(p.licenseCode);
+  const originalUrl = resizeOpenDataPhotoUrl(p.mediumUrl, "medium", "original");
+  if (!lic.success || !originalUrl) return [];
+  return [
+    {
+      previewUrl: p.mediumUrl,
+      originalUrl,
+      license: lic.data,
+      owner: p.owner,
+      source: `https://www.inaturalist.org/photos/${p.id}`,
+      name: p.name,
+    },
+  ];
 }
 
 function normalizeInatNames(rawNames: InatRawName[]): NameItem[] {

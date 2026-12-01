@@ -60,4 +60,6 @@ export const inatTaxonImportQueryOptions = (inatId: number) =>
   queryOptions<InatTaxonImport>({
     queryKey: ["inatTaxonImport", inatId],
     queryFn: ({ signal }) => fetchInatImport(inatId, signal),
+    // Photo selection is by index, so a refetch mustn't reorder it
+    staleTime: Infinity,
   });

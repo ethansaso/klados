@@ -11,10 +11,10 @@ import {
 } from "@radix-ui/themes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import type { MediaDTO } from "../../../../../../lib/domain/media/types";
-import { uploadMediaFn } from "../../../../../../lib/server-fns/media/uploadMediaFn";
-import { inatTaxonImportQueryOptions } from "../../../../../../lib/queries/externalTaxa";
 import { inatPhotoToUploadItem } from "../../../-external/inat";
+import type { MediaDTO } from "../../../../../../lib/domain/media/types";
+import { inatTaxonImportQueryOptions } from "../../../../../../lib/queries/externalTaxa";
+import { uploadMediaFn } from "../../../../../../lib/server-fns/media/uploadMediaFn";
 
 type Props = {
   inatId: number;
@@ -25,11 +25,12 @@ const SELECT_ALL_ID = "inat-select-all";
 
 const InatPhotoSelectModal = NiceModal.create<Props>(
   ({ inatId, onConfirm }) => {
-    const { visible, remove } = NiceModal.useModal();
+    const { visible, resolve, remove } = NiceModal.useModal();
     const qc = useQueryClient();
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
-    const [selectedIds, setSelectedIds] = useState<Set<number>>(
+    // Tracks deselections so everything starts selected, even before loading
+    const [deselectedIds, setDeselectedIds] = useState<Set<number>>(
       () => new Set(),
     );
 
@@ -39,17 +40,27 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
       error: fetchError,
     } = useQuery(inatTaxonImportQueryOptions(inatId));
     const allMedia = data?.photos ?? null;
+    const allIds = allMedia?.map((_, idx) => idx) ?? [];
+    const selectedIds = allIds.filter((idx) => !deselectedIds.has(idx));
     const error = uploadError ?? fetchError?.message ?? null;
 
     const handleExit = () => {
-      setSelectedIds(new Set());
+      setDeselectedIds(new Set());
+      // `remove()` alone leaves the `show()` promise pending forever
+      resolve();
       remove();
     };
 
     const handleFinish = async () => {
       if (!allMedia) return;
-      const selectedMedia = allMedia.filter((_, idx) => selectedIds.has(idx));
-      if (!selectedMedia.length) return;
+      const selectedMedia = allMedia.filter(
+        (_, idx) => !deselectedIds.has(idx),
+      );
+      if (!selectedMedia.length) {
+        onConfirm([]);
+        handleExit();
+        return;
+      }
 
       setUploading(true);
       setUploadError(null);
@@ -90,17 +101,15 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
                       <Checkbox
                         id={SELECT_ALL_ID}
                         checked={
-                          selectedIds.size === 0
+                          selectedIds.length === 0
                             ? false
-                            : selectedIds.size === allMedia.length
+                            : selectedIds.length === allMedia.length
                               ? true
                               : "indeterminate"
                         }
                         onCheckedChange={(checked) =>
-                          setSelectedIds(
-                            checked
-                              ? new Set(allMedia.map((_, idx) => idx))
-                              : new Set(),
+                          setDeselectedIds(
+                            checked ? new Set() : new Set(allIds),
                           )
                         }
                       />
@@ -114,7 +123,7 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
                       </Text>
                     </Flex>
                     <Text size="2" color="gray">
-                      {selectedIds.size} of {allMedia.length} selected
+                      {selectedIds.length} of {allMedia.length} selected
                     </Text>
                   </Flex>
                 )}
@@ -122,10 +131,13 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
                   columns="3"
                   gap="1"
                   className="select-image-grid"
-                  value={Array.from(selectedIds).map(String)}
-                  onValueChange={(values) =>
-                    setSelectedIds(new Set(values.map(Number)))
-                  }
+                  value={selectedIds.map(String)}
+                  onValueChange={(values) => {
+                    const selected = new Set(values.map(Number));
+                    setDeselectedIds(
+                      new Set(allIds.filter((idx) => !selected.has(idx))),
+                    );
+                  }}
                 >
                   {allMedia.length !== 0 ? (
                     allMedia.map((m, i) => (
@@ -141,16 +153,11 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
             ) : null}
           </Flex>
           <Flex mt="5" justify="end" gap="2">
-            <Button
-              variant="soft"
-              onClick={() => {
-                remove();
-              }}
-            >
+            <Button variant="soft" onClick={handleExit}>
               Cancel
             </Button>
             <Button
-              disabled={!allMedia || uploading || selectedIds.size === 0}
+              disabled={!allMedia || uploading}
               loading={uploading}
               onClick={handleFinish}
             >
