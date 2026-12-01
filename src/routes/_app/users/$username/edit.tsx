@@ -50,9 +50,10 @@ export const Route = createFileRoute("/_app/users/$username/edit")({
       effectiveUsername = context.user.username;
     }
 
-    await context.queryClient.ensureQueryData(
-      userQueryOptions(effectiveUsername),
-    );
+    await context.queryClient.query({
+      ...userQueryOptions(effectiveUsername),
+      staleTime: "static",
+    });
 
     return { effectiveUsername };
   },

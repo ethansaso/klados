@@ -41,12 +41,24 @@ import { TaxonomyTree } from "./-taxonomy/TaxonomyTree";
 export const Route = createFileRoute("/_app/taxa/$id/")({
   loader: async ({ context, params: { id, slug } }) => {
     const { queryClient } = context;
-    const taxonPromise = queryClient.ensureQueryData(taxonQueryOptions(id));
+    const taxonPromise = queryClient.query({
+      ...taxonQueryOptions(id),
+      staleTime: "static",
+    });
     const rest = Promise.all([
-      queryClient.ensureQueryData(taxonCharacterStatesQueryOptions(id)),
-      queryClient.ensureQueryData(lookalikesQueryOptions(id)),
-      queryClient.ensureQueryData(sourcesForTaxonQueryOptions(id)),
-      queryClient.ensureQueryData(distributionTilesQueryOptions(id)),
+      queryClient.query({
+        ...taxonCharacterStatesQueryOptions(id),
+        staleTime: "static",
+      }),
+      queryClient.query({ ...lookalikesQueryOptions(id), staleTime: "static" }),
+      queryClient.query({
+        ...sourcesForTaxonQueryOptions(id),
+        staleTime: "static",
+      }),
+      queryClient.query({
+        ...distributionTilesQueryOptions(id),
+        staleTime: "static",
+      }),
     ]);
     // ? Mark handled now: `rest` may reject while awaiting the taxon, or be abandoned on redirect/taxon failure.
     rest.catch(() => {});

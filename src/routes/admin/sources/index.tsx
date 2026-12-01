@@ -14,7 +14,10 @@ export const Route = createFileRoute("/admin/sources/")({
     pageSize,
   }),
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(sourcesQueryOptions(deps));
+    await context.queryClient.query({
+      ...sourcesQueryOptions(deps),
+      staleTime: "static",
+    });
   },
   component: RouteComponent,
 });

@@ -59,11 +59,12 @@ export const Route = createFileRoute("/_app/glossary/characters/$id/")({
     traitQ: search.valueQ,
   }),
   loader: async ({ context, params, deps: { traitPage, traitQ } }) => {
-    await context.queryClient.ensureQueryData(
-      traitValuesQueryOptions(params.id, traitPage, TRAIT_PAGE_SIZE, {
+    await context.queryClient.query({
+      ...traitValuesQueryOptions(params.id, traitPage, TRAIT_PAGE_SIZE, {
         q: traitQ || undefined,
       }),
-    );
+      staleTime: "static",
+    });
     return {
       id: params.id,
       isCurator: roleHasCuratorRights(context.user?.role),

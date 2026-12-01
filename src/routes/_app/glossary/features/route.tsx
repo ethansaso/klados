@@ -23,9 +23,10 @@ export const Route = createFileRoute("/_app/glossary/features")({
     q,
   }),
   loader: async ({ context, deps: { page, pageSize, q } }) => {
-    await context.queryClient.ensureQueryData(
-      featuresQueryOptions(page, pageSize, { q }),
-    );
+    await context.queryClient.query({
+      ...featuresQueryOptions(page, pageSize, { q }),
+      staleTime: "static",
+    });
   },
   head: () =>
     routeSeo({

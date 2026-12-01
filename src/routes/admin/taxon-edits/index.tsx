@@ -37,9 +37,10 @@ export const Route = createFileRoute("/admin/taxon-edits/")({
   validateSearch: SearchSchema,
   loaderDeps: ({ search: { page, pageSize } }) => ({ page, pageSize }),
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(
-      taxonEditsAdminQueryOptions(deps.page, deps.pageSize),
-    );
+    await context.queryClient.query({
+      ...taxonEditsAdminQueryOptions(deps.page, deps.pageSize),
+      staleTime: "static",
+    });
   },
   component: RouteComponent,
 });

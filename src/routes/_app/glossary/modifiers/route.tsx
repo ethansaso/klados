@@ -22,9 +22,10 @@ export const Route = createFileRoute("/_app/glossary/modifiers")({
     q,
   }),
   loader: async ({ context, deps: { page, pageSize, q } }) => {
-    await context.queryClient.ensureQueryData(
-      modifierGroupsQueryOptions(page, pageSize, { q }),
-    );
+    await context.queryClient.query({
+      ...modifierGroupsQueryOptions(page, pageSize, { q }),
+      staleTime: "static",
+    });
   },
   head: () =>
     routeSeo({

@@ -49,10 +49,14 @@ export const Route = createFileRoute("/_app/glossary/modifiers/$id")({
   loader: async ({ context, params, deps: { page, q } }) => {
     const { id } = params;
     await Promise.all([
-      context.queryClient.ensureQueryData(modifierGroupQueryOptions(id)),
-      context.queryClient.ensureQueryData(
-        modifiersQueryOptions(id, page, PAGE_SIZE, { q: q || undefined }),
-      ),
+      context.queryClient.query({
+        ...modifierGroupQueryOptions(id),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...modifiersQueryOptions(id, page, PAGE_SIZE, { q: q || undefined }),
+        staleTime: "static",
+      }),
     ]);
     return { id, page, q, isCurator: roleHasCuratorRights(context.user?.role) };
   },

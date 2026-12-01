@@ -10,7 +10,10 @@ import { routeSeo } from "../../lib/utils/head/routeSeo";
 
 export const Route = createFileRoute("/_app/about")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(summaryStatsQueryOptions());
+    await context.queryClient.query({
+      ...summaryStatsQueryOptions(),
+      staleTime: "static",
+    });
   },
   head: ({ match }) =>
     routeSeo({

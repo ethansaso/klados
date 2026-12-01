@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_app/users/$username/")({
     let effectiveUsername = params.username;
     let isMe = false;
 
-    const me = await context.queryClient.fetchQuery(meQueryOptions());
+    const me = await context.queryClient.query(meQueryOptions());
     if (params.username === "me") {
       if (!me) {
         throw generateLoginRedirectFromLocation(location);
@@ -28,9 +28,10 @@ export const Route = createFileRoute("/_app/users/$username/")({
 
     if (me?.username === effectiveUsername) isMe = true;
 
-    const user = await context.queryClient.ensureQueryData(
-      userQueryOptions(effectiveUsername),
-    );
+    const user = await context.queryClient.query({
+      ...userQueryOptions(effectiveUsername),
+      staleTime: "static",
+    });
 
     return { effectiveUsername, isMe, user };
   },

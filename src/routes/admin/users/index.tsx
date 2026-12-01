@@ -30,9 +30,10 @@ export const Route = createFileRoute("/admin/users/")({
 
   // SSR prefetch for hydration
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(
-      usersAdminViewQueryOptions(deps.page, deps.pageSize),
-    );
+    await context.queryClient.query({
+      ...usersAdminViewQueryOptions(deps.page, deps.pageSize),
+      staleTime: "static",
+    });
   },
 
   component: RouteComponent,
@@ -48,21 +49,21 @@ function RouteComponent() {
   const unbanUser = useServerFn(unbanUserAdminFn);
   const setCurator = useServerFn(setCuratorAdminFn);
 
-  const invalidate = async (userId: string) => {
+  const invalidate = async () => {
     await qc.invalidateQueries({ queryKey: ["users"] });
   };
 
   const handleBanUser = async (userId: string) => {
     if (confirm("Are you sure you want to ban this user?")) {
       await banUser({ data: { userId } });
-      await invalidate(userId);
+      await invalidate();
     }
   };
 
   const handleUnbanUser = async (userId: string) => {
     if (confirm("Are you sure you want to unban this user?")) {
       await unbanUser({ data: { userId } });
-      await invalidate(userId);
+      await invalidate();
     }
   };
 
@@ -72,7 +73,7 @@ function RouteComponent() {
       : "demote this curator";
     if (confirm(`Are you sure you want to ${verb}?`)) {
       await setCurator({ data: { userId, curator } });
-      await invalidate(userId);
+      await invalidate();
     }
   };
 

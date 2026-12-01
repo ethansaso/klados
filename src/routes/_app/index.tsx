@@ -15,7 +15,10 @@ import { TraitSearchDemo } from "./-index-resources/TraitSearchDemo";
 
 export const Route = createFileRoute("/_app/")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(summaryStatsQueryOptions());
+    await context.queryClient.query({
+      ...summaryStatsQueryOptions(),
+      staleTime: "static",
+    });
   },
   head: ({ match }) =>
     routeSeo({
