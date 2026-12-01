@@ -24,11 +24,11 @@ import { Label } from "radix-ui";
 import { useCallback, useMemo, useState } from "react";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { PiX } from "react-icons/pi";
+import { FieldDiagnosableField } from "../-FieldDiagnosableField";
 import {
   updateFeatureFormSchema,
   type UpdateFeatureFormInput,
 } from "../-formValidation";
-import { FieldDiagnosableField } from "../-FieldDiagnosableField";
 import { SemanticsField } from "../-SemanticsField";
 import { MediaField } from "../../-MediaField";
 import { InputCombobox } from "../../../../../components/inputs/combobox/InputCombobox";
@@ -110,21 +110,7 @@ function FeatureEditingLayout({ feature }: { feature: FeatureDetailDTO }) {
   const mutation = useMutation({
     mutationFn: serverUpdate,
     onSuccess: async (res) => {
-      // Invalidate the features list and all affected detail queries.
-      const oldParentId = feature.parentFeature?.id;
-      const newParentId = res?.parentFeature?.id;
-      const idsToInvalidate = [
-        res!.id,
-        ...(newParentId ? [newParentId] : []),
-        ...(oldParentId ? [oldParentId] : []),
-        ...feature.subFeatures.map((s) => s.id),
-      ];
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ["features"] }),
-        ...idsToInvalidate.map((id) =>
-          qc.invalidateQueries({ queryKey: ["feature", id] }),
-        ),
-      ]);
+      await qc.invalidateQueries({ queryKey: ["features"] });
 
       toast({
         variant: "success",

@@ -95,7 +95,6 @@ function RouteComponent() {
     mutationFn: serverUpdate,
     onSuccess: async (res) => {
       if (!res) return;
-      await qc.invalidateQueries({ queryKey: ["character", res.id] });
       await qc.invalidateQueries({ queryKey: ["characters"] });
 
       toast({

@@ -9,7 +9,7 @@ import { summaryStatsQueryOptions } from "../../lib/queries/stats";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
 
 export const Route = createFileRoute("/_app/about")({
-  beforeLoad: async ({ context }) => {
+  loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(summaryStatsQueryOptions());
   },
   head: ({ match }) =>

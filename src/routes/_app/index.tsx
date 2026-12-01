@@ -14,7 +14,7 @@ import { SpeciesDescription } from "./-index-resources/SpeciesDescription";
 import { TraitSearchDemo } from "./-index-resources/TraitSearchDemo";
 
 export const Route = createFileRoute("/_app/")({
-  beforeLoad: async ({ context }) => {
+  loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(summaryStatsQueryOptions());
   },
   head: ({ match }) =>
