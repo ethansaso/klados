@@ -94,14 +94,15 @@ function RouteComponent() {
       onConfirm: async () => {
         try {
           await serverDeleteGroup({ data: { id: modifierGroup.id } });
-          qc.invalidateQueries({ queryKey: ["modifierGroups"] });
-          qc.invalidateQueries({
-            queryKey: modifierGroupQueryOptions(modifierGroup.id).queryKey,
-          });
-          navigate({
+          // Leave first, so the detail is unmounted before its cache entry is dropped
+          await navigate({
             to: "/glossary/modifiers",
             search,
           });
+          qc.removeQueries({
+            queryKey: modifierGroupQueryOptions(modifierGroup.id).queryKey,
+          });
+          qc.invalidateQueries({ queryKey: ["modifierGroups"] });
           toast({
             variant: "success",
             description: `Modifier group "${modifierGroup.label}" deleted successfully.`,

@@ -113,14 +113,15 @@ function RouteComponent() {
       onConfirm: async () => {
         try {
           await serverDelete({ data: { id: character.id } });
-          qc.invalidateQueries({ queryKey: ["characters"] });
-          qc.invalidateQueries({
-            queryKey: characterQueryOptions(character.id).queryKey,
-          });
-          navigate({
+          // Leave first, so the unmounted detail isn't refetched (404) by the invalidation
+          await navigate({
             to: "/glossary/characters",
             search,
           });
+          qc.removeQueries({
+            queryKey: characterQueryOptions(character.id).queryKey,
+          });
+          qc.invalidateQueries({ queryKey: ["characters"] });
           toast({
             variant: "success",
             description: `Character "${character.label}" deleted successfully.`,
