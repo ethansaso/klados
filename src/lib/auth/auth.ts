@@ -5,42 +5,30 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { db } from "../../../db/client";
 import * as schema from "../../../db/schema/schema";
 import { requireAccountPolicyMiddleware } from "./enforcement";
-import { resend } from "./resend";
+import { EMAIL_ENABLED } from "./env";
+import { sendEmail } from "./resend";
+
+const RESET_TOKEN_TTL_SECONDS = 60 * 60;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,
-
-    // TODO: password reset
-    requireEmailVerification:
-      process.env.NODE_ENV === "production" ||
-      process.env.ENABLE_VERIFICATION_IN_DEV === "true",
-    // sendResetPassword: async ({ user, url, token }, req) => { await sendEmail({ to: user.email, subject: "Reset your password", text: url }); },
+    requireEmailVerification: EMAIL_ENABLED,
+    resetPasswordTokenExpiresIn: RESET_TOKEN_TTL_SECONDS,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your Klados password",
+        text: `Reset your password with this link: ${url}\n\nIt expires in 1 hour. If you didn't request this, you can ignore this email.`,
+        html: `<p>Click <a href="${url}">here</a> to reset your password. The link expires in 1 hour.</p><p>If you didn't request this, you can ignore this email.</p>`,
+      });
+    },
   },
   emailVerification: {
-    sendVerificationEmail: async ({ user, url, token }) => {
-      if (
-        process.env.NODE_ENV === "development" &&
-        process.env.ENABLE_VERIFICATION_IN_DEV !== "true"
-      ) {
-        // DEV: skip sending email, just log the verification URL
-        console.log(
-          `[DEV] Verification URL for ${user.email}: ${url}?token=${token}`,
-        );
-        return;
-      }
-
-      if (!resend) {
-        console.error(
-          "Resend client not configured. Cannot send verification email.",
-        );
-        return;
-      }
-
-      // PRODUCTION: send verification email via Resend
-      await resend.emails.send({
-        from: "no-reply@klados.bio",
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
         to: user.email,
         subject: "Verify your email address",
         text: `Click this link to verify your email: ${url}`,

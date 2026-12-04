@@ -15,5 +15,15 @@ export const passwordSchema = z
   .max(128, BAD_PW_MESSAGE)
   .regex(
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).*$/,
-    BAD_PW_MESSAGE
+    BAD_PW_MESSAGE,
   );
+
+export const newPasswordSchema = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match.",
+    path: ["confirmPassword"],
+  });

@@ -65,7 +65,7 @@ async function enforceStrongPassword(ctx: AuthMiddlewareCtx) {
   // sign-up uses `password`; reset/change use `newPassword`
   const pwd: string | undefined = ctx.body?.password ?? ctx.body?.newPassword;
 
-  if (!pwd || !passwordSchema.parse(pwd)) {
+  if (!pwd || !passwordSchema.safeParse(pwd).success) {
     throw new APIError("BAD_REQUEST", {
       message: BAD_PW_MESSAGE,
     });
