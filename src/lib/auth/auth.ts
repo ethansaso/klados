@@ -5,6 +5,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { db } from "../../../db/client";
 import * as schema from "../../../db/schema/schema";
 import { requireAccountPolicyMiddleware } from "./enforcement";
+import { EMAIL_ENABLED } from "./env";
 import { resend } from "./resend";
 
 export const auth = betterAuth({
@@ -13,17 +14,12 @@ export const auth = betterAuth({
     enabled: true,
 
     // TODO: password reset
-    requireEmailVerification:
-      process.env.NODE_ENV === "production" ||
-      process.env.ENABLE_VERIFICATION_IN_DEV === "true",
+    requireEmailVerification: EMAIL_ENABLED,
     // sendResetPassword: async ({ user, url, token }, req) => { await sendEmail({ to: user.email, subject: "Reset your password", text: url }); },
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url, token }) => {
-      if (
-        process.env.NODE_ENV === "development" &&
-        process.env.ENABLE_VERIFICATION_IN_DEV !== "true"
-      ) {
+      if (!EMAIL_ENABLED) {
         // DEV: skip sending email, just log the verification URL
         console.log(
           `[DEV] Verification URL for ${user.email}: ${url}?token=${token}`,
