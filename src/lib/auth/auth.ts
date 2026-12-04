@@ -6,7 +6,7 @@ import { db } from "../../../db/client";
 import * as schema from "../../../db/schema/schema";
 import { requireAccountPolicyMiddleware } from "./enforcement";
 import { EMAIL_ENABLED } from "./env";
-import { resend } from "./resend";
+import { sendEmail } from "./resend";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -18,25 +18,8 @@ export const auth = betterAuth({
     // sendResetPassword: async ({ user, url, token }, req) => { await sendEmail({ to: user.email, subject: "Reset your password", text: url }); },
   },
   emailVerification: {
-    sendVerificationEmail: async ({ user, url, token }) => {
-      if (!EMAIL_ENABLED) {
-        // DEV: skip sending email, just log the verification URL
-        console.log(
-          `[DEV] Verification URL for ${user.email}: ${url}?token=${token}`,
-        );
-        return;
-      }
-
-      if (!resend) {
-        console.error(
-          "Resend client not configured. Cannot send verification email.",
-        );
-        return;
-      }
-
-      // PRODUCTION: send verification email via Resend
-      await resend.emails.send({
-        from: "no-reply@klados.bio",
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
         to: user.email,
         subject: "Verify your email address",
         text: `Click this link to verify your email: ${url}`,
