@@ -17,6 +17,7 @@ import {
   a11yProps,
   ConditionalAlert,
 } from "../../components/inputs/ConditionalAlert";
+import { RouterRadixLink } from "../../components/RouterRadixLink";
 import { authClient } from "../../lib/auth/authClient";
 import { meQueryOptions } from "../../lib/queries/users";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
@@ -145,7 +146,7 @@ function RouteComponent() {
                 />
               </Box>
 
-              <Box mb="6">
+              <Box mb="4">
                 <Flex justify="between" align="baseline" mb="1">
                   <Label.Root htmlFor="password">Password</Label.Root>
                   <ConditionalAlert
@@ -160,6 +161,11 @@ function RouteComponent() {
                   type="password"
                   autoComplete="current-password"
                 />
+                <Flex justify="end" mt="1">
+                  <RouterRadixLink to="/forgot-password" size="2">
+                    Forgot password?
+                  </RouterRadixLink>
+                </Flex>
               </Box>
               <Flex gap="2" justify="end">
                 <Button

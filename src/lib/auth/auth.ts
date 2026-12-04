@@ -8,14 +8,23 @@ import { requireAccountPolicyMiddleware } from "./enforcement";
 import { EMAIL_ENABLED } from "./env";
 import { sendEmail } from "./resend";
 
+const RESET_TOKEN_TTL_SECONDS = 60 * 60;
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,
-
-    // TODO: password reset
     requireEmailVerification: EMAIL_ENABLED,
-    // sendResetPassword: async ({ user, url, token }, req) => { await sendEmail({ to: user.email, subject: "Reset your password", text: url }); },
+    resetPasswordTokenExpiresIn: RESET_TOKEN_TTL_SECONDS,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your Klados password",
+        text: `Reset your password with this link: ${url}\n\nIt expires in 1 hour. If you didn't request this, you can ignore this email.`,
+        html: `<p>Click <a href="${url}">here</a> to reset your password. The link expires in 1 hour.</p><p>If you didn't request this, you can ignore this email.</p>`,
+      });
+    },
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {

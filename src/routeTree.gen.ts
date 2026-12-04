@@ -15,12 +15,14 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAboutRouteImport } from './routes/_app/about'
 import { Route as AppDmcaRouteImport } from './routes/_app/dmca'
 import { Route as AppDonateRouteImport } from './routes/_app/donate'
+import { Route as AppForgotPasswordRouteImport } from './routes/_app/forgot-password'
 import { Route as AppGlossaryRouteRouteImport } from './routes/_app/glossary/route'
 import { Route as AppGuidesRouteRouteImport } from './routes/_app/guides/route'
 import { Route as AppHealthRouteImport } from './routes/_app/health'
 import { Route as AppLoginRouteImport } from './routes/_app/login'
 import { Route as AppLogoutRouteImport } from './routes/_app/logout'
 import { Route as AppMonitoringRouteImport } from './routes/_app/monitoring'
+import { Route as AppResetPasswordRouteImport } from './routes/_app/reset-password'
 import { Route as AppSignupRouteImport } from './routes/_app/signup'
 import { Route as AppTosRouteImport } from './routes/_app/tos'
 import { Route as AppUsersRouteRouteImport } from './routes/_app/users/route'
@@ -94,6 +96,11 @@ const AppDonateRoute = AppDonateRouteImport.update({
   path: '/donate',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppForgotPasswordRoute = AppForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppGlossaryRouteRoute = AppGlossaryRouteRouteImport.update({
   id: '/glossary',
   path: '/glossary',
@@ -122,6 +129,11 @@ const AppLogoutRoute = AppLogoutRouteImport.update({
 const AppMonitoringRoute = AppMonitoringRouteImport.update({
   id: '/monitoring',
   path: '/monitoring',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppResetPasswordRoute = AppResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSignupRoute = AppSignupRouteImport.update({
@@ -365,10 +377,12 @@ export interface FileRoutesByFullPath {
   '/about': typeof AppAboutRoute
   '/dmca': typeof AppDmcaRoute
   '/donate': typeof AppDonateRoute
+  '/forgot-password': typeof AppForgotPasswordRoute
   '/health': typeof AppHealthRoute
   '/login': typeof AppLoginRoute
   '/logout': typeof AppLogoutRoute
   '/monitoring': typeof AppMonitoringRoute
+  '/reset-password': typeof AppResetPasswordRoute
   '/signup': typeof AppSignupRoute
   '/tos': typeof AppTosRoute
   '/verify-email': typeof AppVerifyEmailRoute
@@ -413,10 +427,12 @@ export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
   '/dmca': typeof AppDmcaRoute
   '/donate': typeof AppDonateRoute
+  '/forgot-password': typeof AppForgotPasswordRoute
   '/health': typeof AppHealthRoute
   '/login': typeof AppLoginRoute
   '/logout': typeof AppLogoutRoute
   '/monitoring': typeof AppMonitoringRoute
+  '/reset-password': typeof AppResetPasswordRoute
   '/signup': typeof AppSignupRoute
   '/tos': typeof AppTosRoute
   '/verify-email': typeof AppVerifyEmailRoute
@@ -462,10 +478,12 @@ export interface FileRoutesById {
   '/_app/about': typeof AppAboutRoute
   '/_app/dmca': typeof AppDmcaRoute
   '/_app/donate': typeof AppDonateRoute
+  '/_app/forgot-password': typeof AppForgotPasswordRoute
   '/_app/health': typeof AppHealthRoute
   '/_app/login': typeof AppLoginRoute
   '/_app/logout': typeof AppLogoutRoute
   '/_app/monitoring': typeof AppMonitoringRoute
+  '/_app/reset-password': typeof AppResetPasswordRoute
   '/_app/signup': typeof AppSignupRoute
   '/_app/tos': typeof AppTosRoute
   '/_app/verify-email': typeof AppVerifyEmailRoute
@@ -521,10 +539,12 @@ export interface FileRouteTypes {
     | '/about'
     | '/dmca'
     | '/donate'
+    | '/forgot-password'
     | '/health'
     | '/login'
     | '/logout'
     | '/monitoring'
+    | '/reset-password'
     | '/signup'
     | '/tos'
     | '/verify-email'
@@ -569,10 +589,12 @@ export interface FileRouteTypes {
     | '/about'
     | '/dmca'
     | '/donate'
+    | '/forgot-password'
     | '/health'
     | '/login'
     | '/logout'
     | '/monitoring'
+    | '/reset-password'
     | '/signup'
     | '/tos'
     | '/verify-email'
@@ -617,10 +639,12 @@ export interface FileRouteTypes {
     | '/_app/about'
     | '/_app/dmca'
     | '/_app/donate'
+    | '/_app/forgot-password'
     | '/_app/health'
     | '/_app/login'
     | '/_app/logout'
     | '/_app/monitoring'
+    | '/_app/reset-password'
     | '/_app/signup'
     | '/_app/tos'
     | '/_app/verify-email'
@@ -714,6 +738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDonateRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/forgot-password': {
+      id: '/_app/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AppForgotPasswordRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/glossary': {
       id: '/_app/glossary'
       path: '/glossary'
@@ -754,6 +785,13 @@ declare module '@tanstack/react-router' {
       path: '/monitoring'
       fullPath: '/monitoring'
       preLoaderRoute: typeof AppMonitoringRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/reset-password': {
+      id: '/_app/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AppResetPasswordRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/signup': {
@@ -1237,10 +1275,12 @@ interface AppRouteRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
   AppDmcaRoute: typeof AppDmcaRoute
   AppDonateRoute: typeof AppDonateRoute
+  AppForgotPasswordRoute: typeof AppForgotPasswordRoute
   AppHealthRoute: typeof AppHealthRoute
   AppLoginRoute: typeof AppLoginRoute
   AppLogoutRoute: typeof AppLogoutRoute
   AppMonitoringRoute: typeof AppMonitoringRoute
+  AppResetPasswordRoute: typeof AppResetPasswordRoute
   AppSignupRoute: typeof AppSignupRoute
   AppTosRoute: typeof AppTosRoute
   AppVerifyEmailRoute: typeof AppVerifyEmailRoute
@@ -1258,10 +1298,12 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAboutRoute: AppAboutRoute,
   AppDmcaRoute: AppDmcaRoute,
   AppDonateRoute: AppDonateRoute,
+  AppForgotPasswordRoute: AppForgotPasswordRoute,
   AppHealthRoute: AppHealthRoute,
   AppLoginRoute: AppLoginRoute,
   AppLogoutRoute: AppLogoutRoute,
   AppMonitoringRoute: AppMonitoringRoute,
+  AppResetPasswordRoute: AppResetPasswordRoute,
   AppSignupRoute: AppSignupRoute,
   AppTosRoute: AppTosRoute,
   AppVerifyEmailRoute: AppVerifyEmailRoute,
