@@ -22,9 +22,10 @@ export const Route = createFileRoute("/_app/guides/$id/")({
   loader: async ({ context, params }) => {
     const { id } = params;
 
-    const guide = await context.queryClient.ensureQueryData(
-      guideQueryOptions(id),
-    );
+    const guide = await context.queryClient.query({
+      ...guideQueryOptions(id),
+      staleTime: "static",
+    });
 
     return { id, guide };
   },

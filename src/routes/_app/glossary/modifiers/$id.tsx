@@ -49,10 +49,14 @@ export const Route = createFileRoute("/_app/glossary/modifiers/$id")({
   loader: async ({ context, params, deps: { page, q } }) => {
     const { id } = params;
     await Promise.all([
-      context.queryClient.ensureQueryData(modifierGroupQueryOptions(id)),
-      context.queryClient.ensureQueryData(
-        modifiersQueryOptions(id, page, PAGE_SIZE, { q: q || undefined }),
-      ),
+      context.queryClient.query({
+        ...modifierGroupQueryOptions(id),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...modifiersQueryOptions(id, page, PAGE_SIZE, { q: q || undefined }),
+        staleTime: "static",
+      }),
     ]);
     return { id, page, q, isCurator: roleHasCuratorRights(context.user?.role) };
   },
@@ -94,14 +98,15 @@ function RouteComponent() {
       onConfirm: async () => {
         try {
           await serverDeleteGroup({ data: { id: modifierGroup.id } });
-          qc.invalidateQueries({ queryKey: ["modifierGroups"] });
-          qc.invalidateQueries({
-            queryKey: modifierGroupQueryOptions(modifierGroup.id).queryKey,
-          });
-          navigate({
+          // Leave first, so the detail is unmounted before its cache entry is dropped
+          await navigate({
             to: "/glossary/modifiers",
             search,
           });
+          qc.removeQueries({
+            queryKey: modifierGroupQueryOptions(modifierGroup.id).queryKey,
+          });
+          qc.invalidateQueries({ queryKey: ["modifierGroups"] });
           toast({
             variant: "success",
             description: `Modifier group "${modifierGroup.label}" deleted successfully.`,

@@ -149,7 +149,7 @@ function RouteComponent() {
       if (inatId !== null) {
         setPhase("importing");
         try {
-          imported = await qc.fetchQuery(inatTaxonImportQueryOptions(inatId));
+          imported = await qc.query(inatTaxonImportQueryOptions(inatId));
         } catch (error) {
           importError = getErrorMessage(error);
         }

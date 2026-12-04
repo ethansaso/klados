@@ -12,7 +12,10 @@ export const Route = createFileRoute("/_app/glossary/features/$id")({
   }),
   params: ParamsSchema,
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(featureQueryOptions(params.id));
+    await context.queryClient.query({
+      ...featureQueryOptions(params.id),
+      staleTime: "static",
+    });
     return params;
   },
   component: Outlet,

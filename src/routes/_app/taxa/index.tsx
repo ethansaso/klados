@@ -49,8 +49,8 @@ export const Route = createFileRoute("/_app/taxa/")({
       filters,
     } = deps as TaxonSearchParams;
 
-    await context.queryClient.ensureQueryData(
-      taxaQueryOptions(page, pageSize, {
+    await context.queryClient.query({
+      ...taxaQueryOptions(page, pageSize, {
         q,
         status,
         highRank,
@@ -61,7 +61,8 @@ export const Route = createFileRoute("/_app/taxa/")({
         filters,
         sort: isDefaultTaxonListing(deps) ? "completeness" : undefined,
       }),
-    );
+      staleTime: "static",
+    });
   },
   search: {
     middlewares: [

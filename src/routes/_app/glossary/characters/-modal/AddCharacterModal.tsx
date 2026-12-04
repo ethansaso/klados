@@ -61,8 +61,6 @@ export const AddCharacterModal = NiceModal.create(({ initialLabel }: Props) => {
       const newCharacter = await serverCreate({ data });
 
       qc.invalidateQueries({ queryKey: ["characters"] });
-      qc.invalidateQueries({ queryKey: ["groups"] });
-      qc.invalidateQueries({ queryKey: ["traitSets"] });
       qc.invalidateQueries({ queryKey: ["unitFamilies"] });
 
       toast({

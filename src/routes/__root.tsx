@@ -29,8 +29,11 @@ export const Route = createRootRouteWithContext<{
 }>()({
   beforeLoad: async ({ context }) => {
     const [user] = await Promise.all([
-      context.queryClient.ensureQueryData(meQueryOptions()),
-      context.queryClient.ensureQueryData(themeQueryOptions()),
+      context.queryClient.query({ ...meQueryOptions(), staleTime: "static" }),
+      context.queryClient.query({
+        ...themeQueryOptions(),
+        staleTime: "static",
+      }),
     ]);
 
     return { user };

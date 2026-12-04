@@ -21,6 +21,7 @@ import {
   ConditionalAlert,
 } from "../../../../components/inputs/ConditionalAlert";
 import NavSidebar from "../../../../components/nav/NavSidebar";
+import { generateLoginRedirectFromLocation } from "../../../../lib/auth/utils";
 import {
   AVATAR_IMAGE_TYPES,
   MAX_AVATAR_BYTES,
@@ -39,25 +40,36 @@ import { routeSeo } from "../../../../lib/utils/head/routeSeo";
 import { toast } from "../../../../lib/utils/toast";
 
 export const Route = createFileRoute("/_app/users/$username/edit")({
+  loader: async ({ location, context, params }) => {
+    let effectiveUsername = params.username;
+    // Convert 'me' to actual user
+    if (params.username === "me") {
+      if (!context.user) {
+        throw generateLoginRedirectFromLocation(location);
+      }
+      effectiveUsername = context.user.username;
+    }
+
+    await context.queryClient.query({
+      ...userQueryOptions(effectiveUsername),
+      staleTime: "static",
+    });
+
+    return { effectiveUsername };
+  },
   head: ({ match }) =>
     routeSeo({
       title: "Edit profile | Klados",
       canonicalUrl: match.pathname,
     }),
-  loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(
-      userQueryOptions(params.username),
-    );
-  },
   component: RouteComponent,
 });
 
 // TODO: try to keep user id out of the form state if possible
 function RouteComponent() {
   const serverEditUser = useServerFn(editUserFn);
-  const { data: user } = useSuspenseQuery(
-    userQueryOptions(Route.useParams().username),
-  );
+  const { effectiveUsername } = Route.useLoaderData();
+  const { data: user } = useSuspenseQuery(userQueryOptions(effectiveUsername));
   const { data: me } = useSuspenseQuery(meQueryOptions());
   const queryClient = useQueryClient();
   const navigate = useNavigate();

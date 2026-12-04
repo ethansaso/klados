@@ -16,7 +16,6 @@ export const modifierSuggestionsQueryOptions = (q: string) =>
       listModifierStateSuggestionsFn({ data: { q, limit: 30 } }) as Promise<
         ModifierSuggestion[]
       >,
-    staleTime: 5_000,
     // The modifier list stays up (and keyboard-navigable) while a search loads
     placeholderData: keepPreviousData,
   });

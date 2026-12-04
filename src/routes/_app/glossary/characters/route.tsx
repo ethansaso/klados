@@ -24,9 +24,10 @@ export const Route = createFileRoute("/_app/glossary/characters")({
     q,
   }),
   loader: async ({ context, deps: { page, pageSize, q } }) => {
-    await context.queryClient.ensureQueryData(
-      charactersQueryOptions(page, pageSize, { q }),
-    );
+    await context.queryClient.query({
+      ...charactersQueryOptions(page, pageSize, { q }),
+      staleTime: "static",
+    });
   },
   head: () =>
     routeSeo({

@@ -59,11 +59,12 @@ export const Route = createFileRoute("/_app/glossary/characters/$id/")({
     traitQ: search.valueQ,
   }),
   loader: async ({ context, params, deps: { traitPage, traitQ } }) => {
-    await context.queryClient.ensureQueryData(
-      traitValuesQueryOptions(params.id, traitPage, TRAIT_PAGE_SIZE, {
+    await context.queryClient.query({
+      ...traitValuesQueryOptions(params.id, traitPage, TRAIT_PAGE_SIZE, {
         q: traitQ || undefined,
       }),
-    );
+      staleTime: "static",
+    });
     return {
       id: params.id,
       isCurator: roleHasCuratorRights(context.user?.role),
@@ -113,14 +114,15 @@ function RouteComponent() {
       onConfirm: async () => {
         try {
           await serverDelete({ data: { id: character.id } });
-          qc.invalidateQueries({ queryKey: ["characters"] });
-          qc.invalidateQueries({
-            queryKey: characterQueryOptions(character.id).queryKey,
-          });
-          navigate({
+          // Leave first, so the unmounted detail isn't refetched (404) by the invalidation
+          await navigate({
             to: "/glossary/characters",
             search,
           });
+          qc.removeQueries({
+            queryKey: characterQueryOptions(character.id).queryKey,
+          });
+          qc.invalidateQueries({ queryKey: ["characters"] });
           toast({
             variant: "success",
             description: `Character "${character.label}" deleted successfully.`,

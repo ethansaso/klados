@@ -12,7 +12,10 @@ export const Route = createFileRoute("/_app/glossary/characters/$id")({
   }),
   params: ParamsSchema,
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(characterQueryOptions(params.id));
+    await context.queryClient.query({
+      ...characterQueryOptions(params.id),
+      staleTime: "static",
+    });
     return { id: params.id };
   },
   component: Outlet,
