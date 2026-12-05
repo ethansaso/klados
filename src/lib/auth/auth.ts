@@ -28,15 +28,21 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
+      // Lands failures (e.g. TOKEN_EXPIRED) on a page that explains them.
+      // Set here rather than via client's callbackURL;
+      // signIn would redirect to this after every successful sign-in.
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/verify-email");
       await sendEmail({
         to: user.email,
         subject: "Verify your email address",
-        text: `Click this link to verify your email: ${url}`,
-        html: `<p>Click <a href="${url}">here</a> to verify your email.</p>`,
+        text: `Click this link to verify your email: ${link}`,
+        html: `<p>Click <a href="${link}">here</a> to verify your email.</p>`,
       });
     },
     sendOnSignUp: true,
-    sendOnSignIn: false,
+    // Unverified sign-ins get a fresh link; this is the resend path.
+    sendOnSignIn: true,
     autoSignInAfterVerification: true,
   },
   plugins: [
