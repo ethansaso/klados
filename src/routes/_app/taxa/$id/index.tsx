@@ -15,11 +15,7 @@ import { TaxonName } from "../../../../components/TaxonName";
 import { supportsLookalikes } from "../../../../lib/domain/lookalikes/util";
 import type { FeatureStateDTO } from "../../../../lib/domain/states/types";
 import type { TaxonDetailDTO } from "../../../../lib/domain/taxa/types";
-import { distributionTilesQueryOptions } from "../../../../lib/queries/distributionTiles";
-import { lookalikesQueryOptions } from "../../../../lib/queries/lookalikes";
-import { taxonQueryOptions } from "../../../../lib/queries/taxa";
-import { taxonCharacterStatesQueryOptions } from "../../../../lib/queries/taxonCharacterStates";
-import { sourcesForTaxonQueryOptions } from "../../../../lib/queries/taxonSources";
+import { taxonQueries } from "../../../../lib/queries/taxa";
 import { getMediaUrl } from "../../../../lib/storage/getMediaUrl";
 import { capitalizeFirstLetter } from "../../../../lib/utils/formatting/casing";
 import { formatPublicationUsage } from "../../../../lib/utils/formatting/formatPublication";
@@ -42,21 +38,24 @@ export const Route = createFileRoute("/_app/taxa/$id/")({
   loader: async ({ context, params: { id, slug } }) => {
     const { queryClient } = context;
     const taxonPromise = queryClient.query({
-      ...taxonQueryOptions(id),
+      ...taxonQueries.detail(id),
       staleTime: "static",
     });
     const rest = Promise.all([
       queryClient.query({
-        ...taxonCharacterStatesQueryOptions(id),
-        staleTime: "static",
-      }),
-      queryClient.query({ ...lookalikesQueryOptions(id), staleTime: "static" }),
-      queryClient.query({
-        ...sourcesForTaxonQueryOptions(id),
+        ...taxonQueries.characterStates(id),
         staleTime: "static",
       }),
       queryClient.query({
-        ...distributionTilesQueryOptions(id),
+        ...taxonQueries.lookalikes(id),
+        staleTime: "static",
+      }),
+      queryClient.query({
+        ...taxonQueries.sources(id),
+        staleTime: "static",
+      }),
+      queryClient.query({
+        ...taxonQueries.distributionTiles(id),
         staleTime: "static",
       }),
     ]);
@@ -93,13 +92,13 @@ export const Route = createFileRoute("/_app/taxa/$id/")({
 
 function TaxonPage() {
   const { id } = Route.useLoaderData();
-  const { data: taxon } = useSuspenseQuery(taxonQueryOptions(id));
+  const { data: taxon } = useSuspenseQuery(taxonQueries.detail(id));
   const { data: characterStates } = useSuspenseQuery(
-    taxonCharacterStatesQueryOptions(id),
+    taxonQueries.characterStates(id),
   );
-  const { data: sources } = useSuspenseQuery(sourcesForTaxonQueryOptions(id));
+  const { data: sources } = useSuspenseQuery(taxonQueries.sources(id));
   const { data: densityUrls } = useSuspenseQuery(
-    distributionTilesQueryOptions(id),
+    taxonQueries.distributionTiles(id),
   );
 
   const [indentDescription, setIndentDescription] = useState(false);

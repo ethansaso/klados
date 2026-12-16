@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { PiBroom } from "react-icons/pi";
 import { sourcesQueryOptions } from "../../../lib/queries/sources";
+import { taxonQueries } from "../../../lib/queries/taxa";
 import { removeSourceUsagesAdminFn } from "../../../lib/server-fns/sources/removeSourceUsagesAdminFn";
 import { SearchSchema } from "../../../lib/validation/search";
 
@@ -38,7 +39,7 @@ function RouteComponent() {
     ) {
       await scrubSources({ data: sourceId });
       await qc.invalidateQueries({ queryKey: ["sources"] });
-      await qc.invalidateQueries({ queryKey: ["taxa"] });
+      await qc.invalidateQueries({ queryKey: taxonQueries.keyAll() });
     }
   };
 

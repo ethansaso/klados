@@ -42,7 +42,7 @@ import {
   inatCandidatesQueryOptions,
   inatTaxonImportQueryOptions,
 } from "../../../lib/queries/externalTaxa";
-import { taxonQueryOptions } from "../../../lib/queries/taxa";
+import { taxonQueries } from "../../../lib/queries/taxa";
 import { createTaxonDraftFn } from "../../../lib/server-fns/taxa/createTaxonDraftFn";
 import { formatTaxonName } from "../../../lib/utils/formatting/formatTaxonName";
 import { taxonParams } from "../../../lib/utils/formatting/taxonUrl";
@@ -102,7 +102,7 @@ function RouteComponent() {
 
   // Ranks external matches, separating homonyms
   const { data: parent } = useQuery({
-    ...taxonQueryOptions(parentId ?? 0),
+    ...taxonQueries.detail(parentId ?? 0),
     enabled: parentId !== null,
   });
   const lineage = useMemo(

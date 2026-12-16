@@ -8,7 +8,7 @@ import {
   Select,
   TextField,
 } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Label } from "radix-ui";
 import { useMemo, useState } from "react";
@@ -30,7 +30,7 @@ import {
   type KeyGenerationInput,
   KeyGenerationInputSchema,
 } from "../../../../keygen/ioTypes";
-import { taxaQueryOptions } from "../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../lib/queries/taxa";
 import { generateGuideFn } from "../../../../lib/server-fns/guides/generateGuideFn";
 import { saveGuideFn } from "../../../../lib/server-fns/guides/saveGuideFn";
 import { capitalizeFirstLetter } from "../../../../lib/utils/formatting/casing";
@@ -71,14 +71,10 @@ export const GuideEditorSidebar = () => {
   const toSavePayload = useGuideEditorStore((s) => s.toSavePayload);
   const markSaved = useGuideEditorStore((s) => s.markSaved);
 
-  const { data: taxaResp, isFetching: taxaLoading } = useQuery(
-    taxaQueryOptions(
-      1,
-      10,
-      { q: taxonQ, status: "active" },
-      { keepPreviousData: true },
-    ),
-  );
+  const { data: taxaResp, isFetching: taxaLoading } = useQuery({
+    ...taxonQueries.list(1, 10, { q: taxonQ, status: "active" }),
+    placeholderData: keepPreviousData,
+  });
   const [pickedTaxon, setPickedTaxon] = useState<ComboboxOption | null>(null);
   const taxaOptions = useMemo<ComboboxOption[]>(() => {
     const items = taxaResp?.items ?? [];

@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { a11yProps } from "../../../../components/inputs/ConditionalAlert";
 import { SelectCombobox } from "../../../../components/inputs/combobox/SelectCombobox";
 import type { ComboboxOption } from "../../../../components/inputs/combobox/types";
 import type { LeanTaxonDTO } from "../../../../lib/domain/taxa/types";
-import { taxaQueryOptions } from "../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../lib/queries/taxa";
 import { formatTaxonName } from "../../../../lib/utils/formatting/formatTaxonName";
 
 type TaxonOption = ComboboxOption & { taxon: LeanTaxonDTO };
@@ -45,14 +45,10 @@ export function ParentTaxonCombobox({
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<LeanTaxonDTO | null>(null);
 
-  const { data, isFetching } = useQuery(
-    taxaQueryOptions(
-      1,
-      PAGE_SIZE,
-      { q, status: ["active", "draft"] },
-      { keepPreviousData: true },
-    ),
-  );
+  const { data, isFetching } = useQuery({
+    ...taxonQueries.list(1, PAGE_SIZE, { q, status: ["active", "draft"] }),
+    placeholderData: keepPreviousData,
+  });
 
   const options = useMemo(
     () => (data?.items ?? []).filter((t) => t.id !== excludeId).map(toOption),

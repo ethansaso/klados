@@ -27,7 +27,10 @@ TanStack Start (React 19, Router, Query) · Radix Themes · react-hook-form + zo
 - **File order:** types → `UPPER_CASE` consts → other variables (schemas, `NiceModal.create` components) → functions. Prefer function declarations over arrow-function consts for helpers.
 - **`types.ts` files hold only types.** Helpers go in their own files.
 - **Backend layers**: `repo` holds database logic, `service` holds business logic, `serverFn` generally wraps service except in rare cases where additional logic is required.
-- **Query options** live in `src/lib/queries/`, use camelCase keys (`["inatTaxonImport", id]`), and are passed straight to `useQuery(...)`.
+- **Query options** live in `src/lib/queries/` as one `<entity>Queries` object per file (e.g. `taxonQueries.detail(id)`), passed straight to `useQuery(...)`:
+  - Keys are camelCase and rooted at the entity whose mutations invalidate them: paginated lists `[root, "list", params]` (variants after `"list"`: `["users", "list", "admin", params]`), id-scoped `[root, id, "<name>"]`, separate collections nested by name (`["modifiers", "groups", "list", params]`), other lookups `[root, "<name>", params]`.
+  - Key-only members start with `key`: `keyAll` always, `keyAllFor(id)` when there are id-scoped entries, others only when several queries share them. Build keys from these, referring to the object by name (not `this`), and never write key arrays outside `src/lib/queries/`.
+  - Factories hold `queryKey`, `queryFn` and cache policy (`staleTime`, `retry`); `enabled`, `placeholderData` and context-specific `select` are spread in at the call site. Don't pass type arguments to `queryOptions`; they drop the key's tuple type.
 - **Comments are brief.** Only explain a non-obvious "why"; never restate a name or obvious logic. Prefer {@link declarationWithIdenticalComment} to duplicating comments across files.
 - **Modals:** `NiceModal.create`, closed with `remove()`, plus an exported promise helper (`pickX`/`selectX`) that resolves to the result or `null`.
 - **Forms:** label rows use `Label.Root` + `ConditionalAlert`, inputs spread `a11yProps(errorId, invalid)`. Notifications use `toast()` from `src/lib/utils/toast`.
