@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ReactFlow } from "@xyflow/react";
 import { useMemo } from "react";
 import type { HydratedKeyGraphDTO } from "../../keygen/hydration/types";
-import { themeQueryOptions } from "../../lib/queries/theme";
+import { themeQueries } from "../../lib/queries/themeQueries";
 import { DEFAULT_THEME } from "../../lib/utils/theme";
 import LogoBackground from "./bg/LogoBackground";
 import { layoutGuideTree } from "./layout/computeGuideTreeLayout";
@@ -15,7 +15,7 @@ type GuideViewerCanvasProps = {
 };
 
 export function GuideViewerCanvas({ graph }: GuideViewerCanvasProps) {
-  const { data: theme } = useQuery(themeQueryOptions());
+  const { data: theme } = useQuery(themeQueries.current());
   const { nodes, edges } = useMemo(() => {
     const { nodes: rfNodes, edges: rfEdges } = buildReactFlowFromGraph(graph);
     const laidOutNodes = layoutGuideTree(rfNodes, rfEdges);

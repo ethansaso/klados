@@ -10,7 +10,7 @@ import type {
   TaxonEditLogDTO,
 } from "../../../lib/domain/taxon-edits/types";
 import { useRoutedPaginatedSearch } from "../../../lib/hooks/useRoutedPaginatedSearch";
-import { taxonEditsAdminQueryOptions } from "../../../lib/queries/taxonEdits";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { capitalizeFirstLetter } from "../../../lib/utils/formatting/casing";
 import { taxonParams } from "../../../lib/utils/formatting/taxonUrl";
 import { SearchSchema } from "../../../lib/validation/search";
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/admin/taxon-edits/")({
   loaderDeps: ({ search: { page, pageSize } }) => ({ page, pageSize }),
   loader: async ({ context, deps }) => {
     await context.queryClient.query({
-      ...taxonEditsAdminQueryOptions(deps.page, deps.pageSize),
+      ...taxonQueries.editList(deps.page, deps.pageSize),
       staleTime: "static",
     });
   },
@@ -48,9 +48,7 @@ export const Route = createFileRoute("/admin/taxon-edits/")({
 function RouteComponent() {
   const { page, pageSize } = Route.useSearch();
   const { next, prev } = useRoutedPaginatedSearch();
-  const { data } = useSuspenseQuery(
-    taxonEditsAdminQueryOptions(page, pageSize),
-  );
+  const { data } = useSuspenseQuery(taxonQueries.editList(page, pageSize));
 
   return (
     <Box>

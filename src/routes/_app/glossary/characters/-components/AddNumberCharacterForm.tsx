@@ -7,7 +7,7 @@ import { ConditionalAlert } from "../../../../../components/inputs/ConditionalAl
 import { SelectCombobox } from "../../../../../components/inputs/combobox/SelectCombobox";
 import type { ComboboxOption } from "../../../../../components/inputs/combobox/types";
 import type { CreateCharacterInput } from "../../../../../lib/domain/characters/validation";
-import { unitFamiliesQueryOptions } from "../../../../../lib/queries/units";
+import { characterQueries } from "../../../../../lib/queries/characterQueries";
 
 type CreateNumberCharacterInput = Extract<
   CreateCharacterInput,
@@ -23,7 +23,7 @@ export const AddNumberCharacterForm = () => {
   const [unitFamilyQuery, setUnitFamilyQuery] = useState("");
 
   const { data: unitFamilyResp, isFetching: unitFamilyLoading } = useQuery(
-    unitFamiliesQueryOptions(unitFamilyQuery),
+    characterQueries.unitFamilies(unitFamilyQuery),
   );
   // Kept apart from the results, which may not include it mid-search
   const [picked, setPicked] = useState<ComboboxOption | null>(null);

@@ -8,82 +8,20 @@ import {
   Spinner,
   Text,
 } from "@radix-ui/themes";
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import z from "zod";
-import { type MediaLicense } from "../../../../db/utils/mediaLicense";
 import { DebouncedTextField } from "../../../components/inputs/DebouncedTextField";
 import type { MediaDTO } from "../../../lib/domain/media/types";
 import { fetchWikimediaImportUrl } from "../../../lib/external/wikimedia";
+import { externalQueries } from "../../../lib/queries/externalQueries";
+import { mediaQueries } from "../../../lib/queries/mediaQueries";
 import { uploadMediaFn } from "../../../lib/server-fns/media/uploadMediaFn";
 
 type Props = {
   initialQuery: string;
   onConfirm: (media: MediaDTO[]) => void;
 };
-
-type WikimediaPhoto = {
-  /** Commons page title, e.g. `File:Amanita muscaria.jpg`. */
-  fileTitle: string;
-  previewUrl: string;
-  license: Exclude<MediaLicense, "all-rights-reserved">;
-  owner: string;
-  source: string;
-  title: string;
-};
-
-const WikimediaImageInfoResponseSchema = z.object({
-  query: z
-    .object({
-      pages: z.record(
-        z.string(),
-        z.object({
-          title: z.string(),
-          imageinfo: z
-            .array(
-              z.object({
-                url: z.string(),
-                thumburl: z.string().optional(),
-                descriptionurl: z.string().optional(),
-                extmetadata: z
-                  .object({
-                    LicenseShortName: z
-                      .object({ value: z.string() })
-                      .optional(),
-                    Artist: z.object({ value: z.string() }).optional(),
-                  })
-                  .optional(),
-              }),
-            )
-            .optional(),
-        }),
-      ),
-    })
-    .optional(),
-});
-
-/** Commons search over a File, narrowed to minimal fields */
-const wikimediaPhotosQueryOptions = (query: string) =>
-  queryOptions({
-    queryKey: ["wikimediaPhotos", query] as const,
-    queryFn: async ({ signal }): Promise<WikimediaPhoto[]> => {
-      const searchUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}&gsrlimit=20&prop=imageinfo&iiprop=url%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=400&format=json&origin=*`;
-
-      const res = await fetch(searchUrl, { signal });
-      if (!res.ok) throw new Error(`Failed: ${res.status}`);
-      const data: unknown = await res.json();
-
-      const media = extractWikimediaPhotos(data);
-      if (media === null) {
-        throw new Error(
-          "Failed to parse Wikimedia response. Please contact Klados developers.",
-        );
-      }
-
-      return media;
-    },
-  });
 
 export const WikimediaPhotoSelectModal = NiceModal.create<Props>(
   ({ initialQuery, onConfirm }) => {
@@ -100,7 +38,7 @@ export const WikimediaPhotoSelectModal = NiceModal.create<Props>(
       data: allMedia,
       isPending: loading,
       error: searchError,
-    } = useQuery(wikimediaPhotosQueryOptions(query));
+    } = useQuery(externalQueries.wikimediaPhotos(query));
 
     const error = uploadError ?? searchError?.message ?? null;
 
@@ -129,7 +67,7 @@ export const WikimediaPhotoSelectModal = NiceModal.create<Props>(
 
         const uploaded = await upload({ data: { items } });
         onConfirm(uploaded.map((u) => u.media));
-        qc.invalidateQueries({ queryKey: ["media"] });
+        qc.invalidateQueries({ queryKey: mediaQueries.keyAll() });
         handleExit();
       } catch (e) {
         setUploadError(e instanceof Error ? e.message : "Upload failed.");
@@ -209,57 +147,4 @@ export async function selectWikimediaPhotos(initialQuery: string) {
       onConfirm: (media) => resolve(media),
     }).then(() => resolve(null));
   });
-}
-
-function parseArtistHtml(html: string): string {
-  if (!html) return "";
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  // Prefer the text of the first anchor (usually the actual author name)
-  const firstLink = doc.querySelector("a");
-  if (firstLink?.textContent?.trim()) return firstLink.textContent.trim();
-  return doc.body.textContent?.trim() ?? "";
-}
-
-function parseWikimediaLicense(
-  shortName: string,
-): Exclude<MediaLicense, "all-rights-reserved"> | null {
-  const s = shortName.toLowerCase().trim();
-  if (s === "cc0" || s.startsWith("public domain") || s === "pd") return "cc0";
-  if (s.startsWith("cc by-nc-nd")) return "cc-by-nc-nd";
-  if (s.startsWith("cc by-nc-sa")) return "cc-by-nc-sa";
-  if (s.startsWith("cc by-nc")) return "cc-by-nc";
-  if (s.startsWith("cc by-nd")) return "cc-by-nd";
-  if (s.startsWith("cc by-sa")) return "cc-by-sa";
-  if (s.startsWith("cc by")) return "cc-by";
-  return null;
-}
-
-function extractWikimediaPhotos(data: unknown): WikimediaPhoto[] | null {
-  const parsed = WikimediaImageInfoResponseSchema.safeParse(data);
-  if (!parsed.success) return null;
-  if (!parsed.data.query) return [];
-
-  return Object.values(parsed.data.query.pages)
-    .flatMap((page) => {
-      const info = page.imageinfo?.[0];
-      if (!info) return [];
-      const licenseShortName = info.extmetadata?.LicenseShortName?.value ?? "";
-      const license = parseWikimediaLicense(licenseShortName);
-      if (!license) return [];
-      const owner = parseArtistHtml(info.extmetadata?.Artist?.value ?? "");
-      return [
-        {
-          fileTitle: page.title,
-          previewUrl: info.thumburl ?? info.url,
-          license,
-          owner,
-          source: info.descriptionurl ?? info.url,
-          title: page.title
-            .replace(/^File:/i, "")
-            .replace(/\.[^.]+$/, "")
-            .trim(),
-        } satisfies WikimediaPhoto,
-      ];
-    })
-    .slice(0, 9);
 }

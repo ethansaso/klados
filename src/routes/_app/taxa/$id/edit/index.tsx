@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Badge, Box, Button, Flex, Heading, Separator } from "@radix-ui/themes";
-import { Query, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createFileRoute,
   notFound,
@@ -30,6 +30,7 @@ import { ContentContainer } from "../../../../../components/ContentContainer";
 import { TaxonName } from "../../../../../components/TaxonName";
 import type { SourceDTO } from "../../../../../lib/domain/sources/types";
 import { setTaxonSourcesSchema } from "../../../../../lib/domain/taxon-sources/validation";
+import { taxonQueries } from "../../../../../lib/queries/taxonQueries";
 import { getTaxonCharacterStatesFn } from "../../../../../lib/server-fns/character-states/getTaxonCharacterStatesFn";
 import { deleteTaxonFn } from "../../../../../lib/server-fns/taxa/deleteTaxonFn";
 import { getTaxonFn } from "../../../../../lib/server-fns/taxa/getTaxonFn";
@@ -179,22 +180,9 @@ function RouteComponent() {
         ? "yellow"
         : "gray";
 
-  async function invalidateTaxon(id: number) {
-    await Promise.all([
-      qc.invalidateQueries({ queryKey: ["taxa"] }),
-      // Invalidate all lookalike details involving this taxon
-      qc.invalidateQueries({
-        predicate: (q: Query) => {
-          const key = q.queryKey;
-          if (key[0] !== "lookalikeDetails") return false;
-
-          const a = key[1];
-          const b = key[2];
-
-          return a === id || b === id;
-        },
-      }),
-    ]);
+  // Other taxa's lists and lookalikes show this one too
+  async function invalidateTaxon() {
+    await qc.invalidateQueries({ queryKey: taxonQueries.keyAll() });
   }
 
   const handleDiscard = () => {
@@ -224,7 +212,7 @@ function RouteComponent() {
     if (!liveFormStateRef.current.isDirty) return;
     try {
       await saveChanges(data);
-      await invalidateTaxon(id);
+      await invalidateTaxon();
       toast({ description: "Taxon saved.", variant: "success" });
     } catch (error) {
       toast({
@@ -239,7 +227,7 @@ function RouteComponent() {
     try {
       await saveChanges(data);
       await serverPublish({ data: { id } });
-      await invalidateTaxon(id);
+      await invalidateTaxon();
       toast({ description: "Taxon published.", variant: "success" });
       navigate({ to: ".." });
     } catch (error) {
@@ -262,7 +250,7 @@ function RouteComponent() {
     setIsDeleting(true);
     try {
       await serverDelete({ data: { id } });
-      await invalidateTaxon(id);
+      await invalidateTaxon();
       toast({
         description: `Successfully deleted taxon draft`,
         variant: "success",

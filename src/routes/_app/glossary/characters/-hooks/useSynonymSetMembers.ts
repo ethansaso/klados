@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { traitValuesQueryOptions } from "../../../../../lib/queries/traits";
+import { traitQueries } from "../../../../../lib/queries/traitQueries";
 
 /** The list endpoint's largest page; sets are far smaller. */
 const SET_PAGE_SIZE = 100;
@@ -10,12 +10,12 @@ export function useSynonymSetMembers(
   synonymSetId: number | null,
   excludeTraitId?: number,
 ) {
-  const query = useQuery(
-    traitValuesQueryOptions(characterId, 1, SET_PAGE_SIZE, {
+  const query = useQuery({
+    ...traitQueries.list(characterId, 1, SET_PAGE_SIZE, {
       synonymSetId: synonymSetId ?? undefined,
-      enabled: synonymSetId !== null,
     }),
-  );
+    enabled: synonymSetId !== null,
+  });
 
   return {
     members: (query.data?.items ?? []).filter((m) => m.id !== excludeTraitId),

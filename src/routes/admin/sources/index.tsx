@@ -3,7 +3,8 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { PiBroom } from "react-icons/pi";
-import { sourcesQueryOptions } from "../../../lib/queries/sources";
+import { sourceQueries } from "../../../lib/queries/sourceQueries";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { removeSourceUsagesAdminFn } from "../../../lib/server-fns/sources/removeSourceUsagesAdminFn";
 import { SearchSchema } from "../../../lib/validation/search";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/admin/sources/")({
   }),
   loader: async ({ context, deps }) => {
     await context.queryClient.query({
-      ...sourcesQueryOptions(deps),
+      ...sourceQueries.list(deps.page, deps.pageSize),
       staleTime: "static",
     });
   },
@@ -26,7 +27,7 @@ function RouteComponent() {
   const { page, pageSize: pageSize } = Route.useSearch();
   const qc = useQueryClient();
   const { data: sources } = useSuspenseQuery(
-    sourcesQueryOptions({ page, pageSize }),
+    sourceQueries.list(page, pageSize),
   );
   const scrubSources = useServerFn(removeSourceUsagesAdminFn);
 
@@ -37,8 +38,8 @@ function RouteComponent() {
       )
     ) {
       await scrubSources({ data: sourceId });
-      await qc.invalidateQueries({ queryKey: ["sources"] });
-      await qc.invalidateQueries({ queryKey: ["taxa"] });
+      await qc.invalidateQueries({ queryKey: sourceQueries.keyAll() });
+      await qc.invalidateQueries({ queryKey: taxonQueries.keyAll() });
     }
   };
 

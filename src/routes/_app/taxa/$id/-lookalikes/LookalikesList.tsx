@@ -8,7 +8,7 @@ import { LookalikeDialog } from "../../../../../components/dialogs/LookalikeDial
 import { LookalikePercentBadge } from "../../../../../components/LookalikeBadge";
 import { TaxonCard } from "../../../../../components/TaxonCard";
 import { TaxonName } from "../../../../../components/TaxonName";
-import { lookalikesQueryOptions } from "../../../../../lib/queries/lookalikes";
+import { taxonQueries } from "../../../../../lib/queries/taxonQueries";
 import "./LookalikesList.css";
 
 interface LookalikesListProps {
@@ -26,7 +26,7 @@ export const LookalikesList = ({
   taxonName,
 }: LookalikesListProps) => {
   const { data: lookalikes } = useSuspenseQuery(
-    lookalikesQueryOptions(taxonId),
+    taxonQueries.lookalikes(taxonId),
   );
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState({ prev: false, next: false });

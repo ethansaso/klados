@@ -1,7 +1,7 @@
 import { Box } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 import { ReactFlow } from "@xyflow/react";
-import { themeQueryOptions } from "../../lib/queries/theme";
+import { themeQueries } from "../../lib/queries/themeQueries";
 import { DEFAULT_THEME } from "../../lib/utils/theme";
 import LogoBackground from "./bg/LogoBackground";
 import { edgeTypes, nodeTypes } from "./editor/data/types";
@@ -12,7 +12,7 @@ export function GuideEditorCanvas() {
   const edges = useGuideEditorStore((s) => s.edges);
   const onNodesChange = useGuideEditorStore((s) => s.onNodesChange);
   const onEdgesChange = useGuideEditorStore((s) => s.onEdgesChange);
-  const { data: theme } = useQuery(themeQueryOptions());
+  const { data: theme } = useQuery(themeQueries.current());
 
   return (
     <Box width="100%">

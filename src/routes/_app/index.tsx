@@ -4,7 +4,7 @@ import "../../assets/styles/react-flow/demo.css";
 import { Flex } from "@radix-ui/themes";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { summaryStatsQueryOptions } from "../../lib/queries/stats";
+import { statsQueries } from "../../lib/queries/statsQueries";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
 import { ClosingSection } from "./-index-resources/ClosingSection";
 import { FeatureStrip } from "./-index-resources/FeatureStrip";
@@ -16,7 +16,7 @@ import { TraitSearchDemo } from "./-index-resources/TraitSearchDemo";
 export const Route = createFileRoute("/_app/")({
   loader: async ({ context }) => {
     await context.queryClient.query({
-      ...summaryStatsQueryOptions(),
+      ...statsQueries.summary(),
       staleTime: "static",
     });
   },
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function Home() {
-  const { data: summaryStats } = useSuspenseQuery(summaryStatsQueryOptions());
+  const { data: summaryStats } = useSuspenseQuery(statsQueries.summary());
 
   return (
     <Flex direction="column" align="center">

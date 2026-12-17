@@ -30,8 +30,8 @@ import { PaginationFooter } from "../../../../../components/PaginationFooter";
 import { ResponsiveTooltip } from "../../../../../components/ResponsiveTooltip";
 import { roleHasCuratorRights } from "../../../../../lib/auth/utils";
 import type { CharacterDetailDTO } from "../../../../../lib/domain/characters/types";
-import { characterQueryOptions } from "../../../../../lib/queries/characters";
-import { traitValuesQueryOptions } from "../../../../../lib/queries/traits";
+import { characterQueries } from "../../../../../lib/queries/characterQueries";
+import { traitQueries } from "../../../../../lib/queries/traitQueries";
 import { deleteCharacterFn } from "../../../../../lib/server-fns/characters/deleteCharacterFn";
 import { capitalizeFirstLetter } from "../../../../../lib/utils/formatting/casing";
 import { toast } from "../../../../../lib/utils/toast";
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/_app/glossary/characters/$id/")({
   }),
   loader: async ({ context, params, deps: { traitPage, traitQ } }) => {
     await context.queryClient.query({
-      ...traitValuesQueryOptions(params.id, traitPage, TRAIT_PAGE_SIZE, {
+      ...traitQueries.list(params.id, traitPage, TRAIT_PAGE_SIZE, {
         q: traitQ || undefined,
       }),
       staleTime: "static",
@@ -82,9 +82,9 @@ function RouteComponent() {
   const navigate = Route.useNavigate();
   const qc = useQueryClient();
 
-  const { data: character } = useSuspenseQuery(characterQueryOptions(id));
+  const { data: character } = useSuspenseQuery(characterQueries.detail(id));
   const { data: traitValuesPage } = useSuspenseQuery(
-    traitValuesQueryOptions(id, traitPage, TRAIT_PAGE_SIZE, {
+    traitQueries.list(id, traitPage, TRAIT_PAGE_SIZE, {
       q: traitQ || undefined,
     }),
   );
@@ -99,7 +99,7 @@ function RouteComponent() {
   const canNext = traitPage < totalPages;
 
   const invalidateTraitValues = () =>
-    qc.invalidateQueries({ queryKey: ["traitValues"] });
+    qc.invalidateQueries({ queryKey: traitQueries.keyAll() });
 
   // A new query invalidates the current page number along with the results.
   // Merge into the search, so the sidebar's own params survive.
@@ -120,9 +120,9 @@ function RouteComponent() {
             search,
           });
           qc.removeQueries({
-            queryKey: characterQueryOptions(character.id).queryKey,
+            queryKey: characterQueries.keyAllFor(character.id),
           });
-          qc.invalidateQueries({ queryKey: ["characters"] });
+          qc.invalidateQueries({ queryKey: characterQueries.keyAll() });
           toast({
             variant: "success",
             description: `Character "${character.label}" deleted successfully.`,

@@ -16,8 +16,8 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode, useLayoutEffect } from "react";
 import { ToastHost } from "../components/ToastHost";
-import { themeQueryOptions } from "../lib/queries/theme";
-import { meQueryOptions } from "../lib/queries/users";
+import { themeQueries } from "../lib/queries/themeQueries";
+import { userQueries } from "../lib/queries/userQueries";
 import { setThemeFn } from "../lib/server-fns/theme/setThemeFn";
 import { GA_ID } from "../lib/utils/head/const";
 import { rootSeo } from "../lib/utils/head/rootSeo";
@@ -29,9 +29,9 @@ export const Route = createRootRouteWithContext<{
 }>()({
   beforeLoad: async ({ context }) => {
     const [user] = await Promise.all([
-      context.queryClient.query({ ...meQueryOptions(), staleTime: "static" }),
+      context.queryClient.query({ ...userQueries.me(), staleTime: "static" }),
       context.queryClient.query({
-        ...themeQueryOptions(),
+        ...themeQueries.current(),
         staleTime: "static",
       }),
     ]);
@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{
 
 function RootComponent() {
   const queryClient = useQueryClient();
-  const { data: theme } = useSuspenseQuery(themeQueryOptions());
+  const { data: theme } = useSuspenseQuery(themeQueries.current());
 
   // Adopt OS preference if no cookie
   useLayoutEffect(() => {
@@ -117,7 +117,7 @@ function RootComponent() {
       ? "dark"
       : "light";
 
-    queryClient.setQueryData(themeQueryOptions().queryKey, detected);
+    queryClient.setQueryData(themeQueries.current().queryKey, detected);
     void setThemeFn({ data: { theme: detected } });
   }, [theme, queryClient]);
 

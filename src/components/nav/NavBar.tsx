@@ -6,7 +6,7 @@ import { PiCaretDown, PiList } from "react-icons/pi";
 import { roleHasCuratorRights } from "../../lib/auth/utils";
 import { useIsActive } from "../../lib/hooks/useIsActive";
 import { useMediaQuery } from "../../lib/hooks/useMediaQuery";
-import { meQueryOptions } from "../../lib/queries/users";
+import { userQueries } from "../../lib/queries/userQueries";
 import { getAvatarUrl } from "../../lib/storage/getAvatarUrl";
 import { ThemeToggle } from "../ThemeToggle";
 import { NavBarBrand } from "./NavBarBrand";
@@ -15,7 +15,7 @@ import { NavSheet } from "./NavSheet";
 import { UserMenu } from "./UserMenu";
 
 export function NavBar() {
-  const { data: user } = useSuspenseQuery(meQueryOptions());
+  const { data: user } = useSuspenseQuery(userQueries.me());
   const isMobile = useMediaQuery("(max-width: 768px)");
   const [expanded, setExpanded] = useState(false);
 

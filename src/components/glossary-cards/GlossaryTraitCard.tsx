@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { traitValueQueryOptions } from "../../lib/queries/traits";
+import { traitQueries } from "../../lib/queries/traitQueries";
 import { GlossaryCard } from "./GlossaryCard";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 export const GlossaryTraitCard: React.FC<Props> = ({ id, children }) => {
   const [open, setOpen] = useState(false);
   const { data: trait } = useQuery({
-    ...traitValueQueryOptions(id),
+    ...traitQueries.detail(id),
     enabled: open,
   });
 

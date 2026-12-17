@@ -37,12 +37,9 @@ import {
   type CreateTaxonInput,
   createTaxonSchema,
 } from "../../../lib/domain/taxa/validation";
-import {
-  gbifCandidatesQueryOptions,
-  inatCandidatesQueryOptions,
-  inatTaxonImportQueryOptions,
-} from "../../../lib/queries/externalTaxa";
-import { taxonQueryOptions } from "../../../lib/queries/taxa";
+import type { InatTaxonImport } from "../../../lib/external/inat";
+import { externalQueries } from "../../../lib/queries/externalQueries";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { createTaxonDraftFn } from "../../../lib/server-fns/taxa/createTaxonDraftFn";
 import { formatTaxonName } from "../../../lib/utils/formatting/formatTaxonName";
 import { taxonParams } from "../../../lib/utils/formatting/taxonUrl";
@@ -52,7 +49,6 @@ import { toast } from "../../../lib/utils/toast";
 import { selectInatPhotos } from "./$id/edit/-media/InatPhotoSelectModal";
 import { ExternalMatchRow } from "./-components/ExternalMatchRow";
 import { ParentTaxonCombobox } from "./-components/ParentTaxonCombobox";
-import type { InatTaxonImport } from "./-external/inat";
 import { useExternalMatch } from "./-hooks/useExternalMatch";
 
 const SUBMIT_LABELS = {
@@ -102,7 +98,7 @@ function RouteComponent() {
 
   // Ranks external matches, separating homonyms
   const { data: parent } = useQuery({
-    ...taxonQueryOptions(parentId ?? 0),
+    ...taxonQueries.detail(parentId ?? 0),
     enabled: parentId !== null,
   });
   const lineage = useMemo(
@@ -114,13 +110,13 @@ function RouteComponent() {
   );
 
   const gbif = useExternalMatch(
-    gbifCandidatesQueryOptions,
+    externalQueries.gbifCandidates,
     acceptedName,
     rank,
     lineage,
   );
   const inat = useExternalMatch(
-    inatCandidatesQueryOptions,
+    externalQueries.inatCandidates,
     acceptedName,
     rank,
     lineage,
@@ -130,7 +126,7 @@ function RouteComponent() {
 
   // ! Prefetch so photo picker opens without loading
   useQuery({
-    ...inatTaxonImportQueryOptions(inatId ?? 0),
+    ...externalQueries.inatTaxonImport(inatId ?? 0),
     enabled: inatId !== null,
   });
 
@@ -149,7 +145,7 @@ function RouteComponent() {
       if (inatId !== null) {
         setPhase("importing");
         try {
-          imported = await qc.query(inatTaxonImportQueryOptions(inatId));
+          imported = await qc.query(externalQueries.inatTaxonImport(inatId));
         } catch (error) {
           importError = getErrorMessage(error);
         }

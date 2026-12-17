@@ -19,7 +19,7 @@ import {
 } from "../../components/inputs/ConditionalAlert";
 import { RouterRadixLink } from "../../components/RouterRadixLink";
 import { authClient } from "../../lib/auth/authClient";
-import { meQueryOptions } from "../../lib/queries/users";
+import { userQueries } from "../../lib/queries/userQueries";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
 import { toast } from "../../lib/utils/toast";
 
@@ -109,9 +109,9 @@ function RouteComponent() {
     }
 
     await queryClient.invalidateQueries({
-      queryKey: meQueryOptions().queryKey,
+      queryKey: userQueries.me().queryKey,
     });
-    await queryClient.refetchQueries({ queryKey: meQueryOptions().queryKey });
+    await queryClient.refetchQueries({ queryKey: userQueries.me().queryKey });
 
     navigate({ to: "/" });
   };

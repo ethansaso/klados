@@ -11,7 +11,7 @@ import {
 } from "react-icons/pi";
 import { ResponsiveTooltip } from "../../../components/ResponsiveTooltip";
 import type { UserDTO } from "../../../lib/domain/users/types";
-import { usersAdminViewQueryOptions } from "../../../lib/queries/users";
+import { userQueries } from "../../../lib/queries/userQueries";
 import { banUserAdminFn } from "../../../lib/server-fns/users/banUserAdminFn";
 import { setCuratorAdminFn } from "../../../lib/server-fns/users/setCuratorAdminFn";
 import { unbanUserAdminFn } from "../../../lib/server-fns/users/unbanUserAdminFn";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/admin/users/")({
   // SSR prefetch for hydration
   loader: async ({ context, deps }) => {
     await context.queryClient.query({
-      ...usersAdminViewQueryOptions(deps.page, deps.pageSize),
+      ...userQueries.adminList(deps.page, deps.pageSize),
       staleTime: "static",
     });
   },
@@ -44,13 +44,13 @@ function RouteComponent() {
   const qc = useQueryClient();
   const {
     data: { items },
-  } = useSuspenseQuery(usersAdminViewQueryOptions(page, pageSize));
+  } = useSuspenseQuery(userQueries.adminList(page, pageSize));
   const banUser = useServerFn(banUserAdminFn);
   const unbanUser = useServerFn(unbanUserAdminFn);
   const setCurator = useServerFn(setCuratorAdminFn);
 
   const invalidate = async () => {
-    await qc.invalidateQueries({ queryKey: ["users"] });
+    await qc.invalidateQueries({ queryKey: userQueries.keyAll() });
   };
 
   const handleBanUser = async (userId: string) => {

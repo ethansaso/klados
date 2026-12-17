@@ -1,9 +1,9 @@
 import { Box, Flex, IconButton, Link, Spinner, Text } from "@radix-ui/themes";
 import type { ReactNode } from "react";
 import { PiCaretLeft, PiCaretRight, PiLink, PiProhibit } from "react-icons/pi";
-import type { ExternalCandidate } from "../-external/types";
 import type { ExternalMatch } from "../-hooks/useExternalMatch";
 import { ResponsiveTooltip } from "../../../../components/ResponsiveTooltip";
+import type { ExternalCandidate } from "../../../../lib/external/types";
 import { getErrorMessage } from "../../../../lib/utils/getErrorMessage";
 
 type ExternalMatchRowProps = {

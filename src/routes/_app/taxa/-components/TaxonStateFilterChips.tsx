@@ -1,10 +1,10 @@
 import { Badge, Flex, IconButton, Spinner, Text } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PiExclamationMark, PiX } from "react-icons/pi";
 import { ResponsiveTooltip } from "../../../../components/ResponsiveTooltip";
 import type { TaxonFilterToken } from "../../../../lib/domain/taxa/search";
 import { filterTokenKey } from "../../../../lib/domain/taxa/utils";
-import { filterChipsQueryOptions } from "../../../../lib/queries/filterChips";
+import { taxonQueries } from "../../../../lib/queries/taxonQueries";
 import { assumedFeatureNote } from "./TaxonStateFilter";
 import "./TaxonStateFilterChips.css";
 
@@ -15,7 +15,12 @@ type Props = {
 
 /** Removable chips for the active filters. */
 export function TaxonStateFilterChips({ selected, onChange }: Props) {
-  const { data: chips } = useQuery(filterChipsQueryOptions(selected));
+  const { data: chips } = useQuery({
+    ...taxonQueries.filterChips(selected),
+    enabled: selected.length > 0,
+    // Holds previous labels so chips don't flash while new ones resolve
+    placeholderData: keepPreviousData,
+  });
 
   const chipByKey = new Map((chips ?? []).map((chip) => [chip.key, chip]));
 

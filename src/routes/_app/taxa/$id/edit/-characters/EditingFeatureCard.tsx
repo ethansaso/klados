@@ -29,7 +29,7 @@ import type { TaxonEditFormValues } from "..";
 import type { NumberedFeatureCitation } from "../-sources/citableSources";
 import type { FeaturePresence } from "../../../../../../../db/schema/schema";
 import type { TraitSuggestion } from "../../../../../../lib/domain/suggestions/types";
-import { featureQueryOptions } from "../../../../../../lib/queries/features";
+import { featureQueries } from "../../../../../../lib/queries/featureQueries";
 import { CharacterStateRow } from "./CharacterStateRow";
 import {
   addStateFromSuggestion,
@@ -118,7 +118,7 @@ export const EditingFeatureCard = memo(
     }, []);
 
     const { data, isLoading, isError } = useQuery({
-      ...featureQueryOptions(feature.featureId),
+      ...featureQueries.detail(feature.featureId),
       refetchOnWindowFocus: true,
     });
 

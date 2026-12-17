@@ -1,6 +1,6 @@
 import { Box, Link, Text } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
-import { themeQueryOptions } from "../../../../lib/queries/theme";
+import { themeQueries } from "../../../../lib/queries/themeQueries";
 
 type Props = {
   /** One per column, in column order. May point at Klados' cache or at GBIF. */
@@ -30,7 +30,7 @@ export function TaxonGBIFDistribution({
   gbifId,
   taxonName,
 }: Props) {
-  const { data: theme } = useQuery(themeQueryOptions());
+  const { data: theme } = useQuery(themeQueries.current());
   const basemapTheme = theme === "dark" ? "dark" : "light";
 
   const basemap = (x: number) => `${BASEMAP_PATH}/${basemapTheme}-${x}.png`;

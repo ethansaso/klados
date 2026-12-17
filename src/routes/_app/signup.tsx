@@ -24,7 +24,7 @@ import {
   newPasswordSchema,
   usernameSchema,
 } from "../../lib/auth/validation";
-import { meQueryOptions } from "../../lib/queries/users";
+import { userQueries } from "../../lib/queries/userQueries";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
 import { toast } from "../../lib/utils/toast";
 
@@ -97,9 +97,9 @@ function RouteComponent() {
     }
 
     await queryClient.invalidateQueries({
-      queryKey: meQueryOptions().queryKey,
+      queryKey: userQueries.me().queryKey,
     });
-    await queryClient.refetchQueries({ queryKey: meQueryOptions().queryKey });
+    await queryClient.refetchQueries({ queryKey: userQueries.me().queryKey });
 
     navigate({
       to: "/verify-email",

@@ -13,7 +13,7 @@ import { useMemo, useState } from "react";
 import { SelectCombobox } from "../../../../../../components/inputs/combobox/SelectCombobox";
 import type { ComboboxOption } from "../../../../../../components/inputs/combobox/types";
 import type { SourceDTO } from "../../../../../../lib/domain/sources/types";
-import { sourcesQueryOptions } from "../../../../../../lib/queries/sources";
+import { sourceQueries } from "../../../../../../lib/queries/sourceQueries";
 import { createSourceFn } from "../../../../../../lib/server-fns/sources/createSourceFn";
 import { formatPublication } from "../../../../../../lib/utils/formatting/formatPublication";
 
@@ -44,7 +44,7 @@ const SourcePickerModal = NiceModal.create<Props>(({ onConfirm }) => {
   const [selectedSource, setSelectedSource] = useState<SourceDTO | null>(null);
 
   const { data: searchResp, isFetching } = useQuery(
-    sourcesQueryOptions({ page: 1, pageSize: 10, filters: { q } }),
+    sourceQueries.list(1, 10, { q }),
   );
 
   const options = useMemo(
@@ -82,7 +82,7 @@ const SourcePickerModal = NiceModal.create<Props>(({ onConfirm }) => {
     });
 
     onConfirm(created);
-    qc.invalidateQueries({ queryKey: ["sources", { page: 1, pageSize: 10 }] });
+    qc.invalidateQueries({ queryKey: sourceQueries.keyAll() });
     modal.hide();
   };
 

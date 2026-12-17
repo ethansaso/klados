@@ -22,7 +22,7 @@ import {
   type TaxonSearchParams,
   TaxonSearchSchema,
 } from "../../../lib/domain/taxa/search";
-import { taxaQueryOptions } from "../../../lib/queries/taxa";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { routeSeo } from "../../../lib/utils/head/routeSeo";
 import { TaxonFilters } from "./-components/TaxonFilters";
 import { TaxonGrid } from "./-components/TaxonGrid";
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_app/taxa/")({
     } = deps as TaxonSearchParams;
 
     await context.queryClient.query({
-      ...taxaQueryOptions(page, pageSize, {
+      ...taxonQueries.list(page, pageSize, {
         q,
         status,
         highRank,
@@ -87,7 +87,7 @@ function TaxaListPage() {
   const {
     data: { items, page, pageSize, total },
   } = useSuspenseQuery(
-    taxaQueryOptions(search.page, search.pageSize, {
+    taxonQueries.list(search.page, search.pageSize, {
       q: search.q,
       status: search.status,
       highRank: search.highRank,

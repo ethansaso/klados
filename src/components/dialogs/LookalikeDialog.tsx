@@ -19,7 +19,7 @@ import type {
   LookalikeComparisonPresence,
 } from "../../lib/domain/lookalikes/types";
 import type { TaxonDTO } from "../../lib/domain/taxa/types";
-import { lookalikeDetailsQueryOptions } from "../../lib/queries/lookalikes";
+import { taxonQueries } from "../../lib/queries/taxonQueries";
 import { formatTaxonName } from "../../lib/utils/formatting/formatTaxonName";
 import { MediaImage } from "../MediaImage";
 import { TaxonName } from "../TaxonName";
@@ -49,7 +49,7 @@ export const LookalikeDialog = NiceModal.create<{
 }>(({ taxonId, lookalikeId }) => {
   const { visible, hide } = useModal();
   const { data, isLoading, isError } = useQuery(
-    lookalikeDetailsQueryOptions(taxonId, lookalikeId),
+    taxonQueries.lookalikeDetails(taxonId, lookalikeId),
   );
 
   const content = useMemo(() => {
