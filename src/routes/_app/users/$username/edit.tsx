@@ -28,10 +28,7 @@ import {
   type UserPatch,
   userPatchSchema,
 } from "../../../../lib/domain/users/validation";
-import {
-  meQueryOptions,
-  userQueryOptions,
-} from "../../../../lib/queries/users";
+import { userQueries } from "../../../../lib/queries/userQueries";
 import { editUserFn } from "../../../../lib/server-fns/users/editUserFn";
 import { getAvatarUrl } from "../../../../lib/storage/getAvatarUrl";
 import { fileToBase64 } from "../../../../lib/utils/fileToBase64";
@@ -51,7 +48,7 @@ export const Route = createFileRoute("/_app/users/$username/edit")({
     }
 
     await context.queryClient.query({
-      ...userQueryOptions(effectiveUsername),
+      ...userQueries.detail(effectiveUsername),
       staleTime: "static",
     });
 
@@ -69,8 +66,10 @@ export const Route = createFileRoute("/_app/users/$username/edit")({
 function RouteComponent() {
   const serverEditUser = useServerFn(editUserFn);
   const { effectiveUsername } = Route.useLoaderData();
-  const { data: user } = useSuspenseQuery(userQueryOptions(effectiveUsername));
-  const { data: me } = useSuspenseQuery(meQueryOptions());
+  const { data: user } = useSuspenseQuery(
+    userQueries.detail(effectiveUsername),
+  );
+  const { data: me } = useSuspenseQuery(userQueries.me());
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -150,10 +149,10 @@ function RouteComponent() {
       setValue("avatar", undefined);
 
       await queryClient.invalidateQueries({
-        queryKey: meQueryOptions().queryKey,
+        queryKey: userQueries.me().queryKey,
       });
       await queryClient.invalidateQueries({
-        queryKey: userQueryOptions(user.username).queryKey,
+        queryKey: userQueries.detail(user.username).queryKey,
       });
       toast({
         variant: "success",

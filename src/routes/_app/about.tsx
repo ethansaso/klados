@@ -5,13 +5,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
 import { PiArrowRight } from "react-icons/pi";
 import { ContentContainer } from "../../components/ContentContainer";
-import { summaryStatsQueryOptions } from "../../lib/queries/stats";
+import { statsQueries } from "../../lib/queries/statsQueries";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
 
 export const Route = createFileRoute("/_app/about")({
   loader: async ({ context }) => {
     await context.queryClient.query({
-      ...summaryStatsQueryOptions(),
+      ...statsQueries.summary(),
       staleTime: "static",
     });
   },
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_app/about")({
 });
 
 function RouteComponent() {
-  const { data: stats } = useSuspenseQuery(summaryStatsQueryOptions());
+  const { data: stats } = useSuspenseQuery(statsQueries.summary());
 
   return (
     <ContentContainer align="stretch">

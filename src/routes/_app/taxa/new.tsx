@@ -37,11 +37,7 @@ import {
   type CreateTaxonInput,
   createTaxonSchema,
 } from "../../../lib/domain/taxa/validation";
-import {
-  gbifCandidatesQueryOptions,
-  inatCandidatesQueryOptions,
-  inatTaxonImportQueryOptions,
-} from "../../../lib/queries/externalTaxa";
+import { externalQueries } from "../../../lib/queries/externalQueries";
 import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { createTaxonDraftFn } from "../../../lib/server-fns/taxa/createTaxonDraftFn";
 import { formatTaxonName } from "../../../lib/utils/formatting/formatTaxonName";
@@ -114,13 +110,13 @@ function RouteComponent() {
   );
 
   const gbif = useExternalMatch(
-    gbifCandidatesQueryOptions,
+    externalQueries.gbifCandidates,
     acceptedName,
     rank,
     lineage,
   );
   const inat = useExternalMatch(
-    inatCandidatesQueryOptions,
+    externalQueries.inatCandidates,
     acceptedName,
     rank,
     lineage,
@@ -130,7 +126,7 @@ function RouteComponent() {
 
   // ! Prefetch so photo picker opens without loading
   useQuery({
-    ...inatTaxonImportQueryOptions(inatId ?? 0),
+    ...externalQueries.inatTaxonImport(inatId ?? 0),
     enabled: inatId !== null,
   });
 
@@ -149,7 +145,7 @@ function RouteComponent() {
       if (inatId !== null) {
         setPhase("importing");
         try {
-          imported = await qc.query(inatTaxonImportQueryOptions(inatId));
+          imported = await qc.query(externalQueries.inatTaxonImport(inatId));
         } catch (error) {
           importError = getErrorMessage(error);
         }

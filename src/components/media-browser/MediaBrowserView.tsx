@@ -29,7 +29,7 @@ import type { MediaBrowserProps } from ".";
 import { HUMAN_CASED_MEDIA_LICENSES } from "../../../db/utils/mediaLicense";
 import type { MediaDTO } from "../../lib/domain/media/types";
 import { usePaginatedSearch } from "../../lib/hooks/usePaginatedSearch";
-import { mediaQueryOptions } from "../../lib/queries/media";
+import { mediaQueries } from "../../lib/queries/mediaQueries";
 import { deleteMediaFn } from "../../lib/server-fns/media/deleteMediaFn";
 import { getMediaUrl } from "../../lib/storage/getMediaUrl";
 import { toast } from "../../lib/utils/toast";
@@ -58,7 +58,7 @@ export const MediaBrowserView: React.FC<Props> = ({
   const serverDelete = useServerFn(deleteMediaFn);
   const { search, setQ, next, prev } = usePaginatedSearch({ pageSize: 30 });
   const { data: mediaItems, isPending } = useQuery({
-    ...mediaQueryOptions(search.page, search.pageSize, { q: search.q }),
+    ...mediaQueries.list(search.page, search.pageSize, { q: search.q }),
     placeholderData: keepPreviousData,
   });
   const gridScrollRef = useRef<HTMLDivElement>(null);
@@ -76,7 +76,7 @@ export const MediaBrowserView: React.FC<Props> = ({
 
     try {
       await serverDelete({ data: { id: media.id } });
-      qc.invalidateQueries({ queryKey: ["media"] });
+      qc.invalidateQueries({ queryKey: mediaQueries.keyAll() });
       setSelected((prev) => prev.filter((m) => m.id !== media.id));
     } catch (error) {
       console.log(error);

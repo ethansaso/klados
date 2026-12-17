@@ -1,15 +1,15 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "../../lib/auth/authClient";
-import { meQueryOptions } from "../../lib/queries/users";
+import { userQueries } from "../../lib/queries/userQueries";
 
 export const Route = createFileRoute("/_app/logout")({
   beforeLoad: async ({ context, preload }) => {
     // ! Prevents hovering from logging out
     if (preload) return;
     await authClient.signOut();
-    context.queryClient.setQueryData(meQueryOptions().queryKey, null);
+    context.queryClient.setQueryData(userQueries.me().queryKey, null);
     context.queryClient.invalidateQueries({
-      queryKey: meQueryOptions().queryKey,
+      queryKey: userQueries.me().queryKey,
     });
     throw redirect({ to: "/" });
   },

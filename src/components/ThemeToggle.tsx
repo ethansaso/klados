@@ -2,7 +2,7 @@ import { IconButton } from "@radix-ui/themes";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import type { CSSProperties } from "react";
 import { PiMoon, PiSun } from "react-icons/pi";
-import { themeQueryOptions } from "../lib/queries/theme";
+import { themeQueries } from "../lib/queries/themeQueries";
 import { setThemeFn } from "../lib/server-fns/theme/setThemeFn";
 import { ResponsiveTooltip } from "./ResponsiveTooltip";
 
@@ -13,7 +13,7 @@ type ThemeToggleProps = {
 
 export function ThemeToggle({ className, style }: ThemeToggleProps) {
   const queryClient = useQueryClient();
-  const options = themeQueryOptions();
+  const options = themeQueries.current();
   const { data: theme } = useSuspenseQuery(options);
 
   const toggleTheme = () => {

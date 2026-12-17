@@ -2,7 +2,7 @@ import NiceModal from "@ebay/nice-modal-react";
 import { Button, Dialog, Flex, Spinner, Text } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 import type { NameItem } from "../../../../../../lib/domain/taxon-names/validation";
-import { inatTaxonImportQueryOptions } from "../../../../../../lib/queries/externalTaxa";
+import { externalQueries } from "../../../../../../lib/queries/externalQueries";
 
 type Props = {
   inatId: number;
@@ -17,7 +17,7 @@ export const InatNamesModal = NiceModal.create<Props>(
       data,
       isPending: loading,
       error,
-    } = useQuery(inatTaxonImportQueryOptions(inatId));
+    } = useQuery(externalQueries.inatTaxonImport(inatId));
     const names = data?.names ?? null;
 
     const handleFinish = () => {

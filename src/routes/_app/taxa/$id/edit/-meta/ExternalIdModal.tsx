@@ -5,9 +5,8 @@ import { useState } from "react";
 import type { TaxonRank } from "../../../../../../../db/schema/schema";
 import {
   type ExternalCandidatesQueryOptions,
-  gbifCandidatesQueryOptions,
-  inatCandidatesQueryOptions,
-} from "../../../../../../lib/queries/externalTaxa";
+  externalQueries,
+} from "../../../../../../lib/queries/externalQueries";
 import { ExternalResultSummary } from "../-ExternalResultSummary";
 import type { ExternalCandidate } from "../../../-external/types";
 
@@ -91,7 +90,7 @@ export function pickGBIFTaxon(taxonName: string, rank: TaxonRank) {
     title: "GBIF ID Lookup",
     taxonName,
     rank,
-    candidatesQueryOptions: gbifCandidatesQueryOptions,
+    candidatesQueryOptions: externalQueries.gbifCandidates,
   });
 }
 
@@ -100,7 +99,7 @@ export function pickInatTaxon(taxonName: string, rank: TaxonRank) {
     title: "iNaturalist ID Lookup",
     taxonName,
     rank,
-    candidatesQueryOptions: inatCandidatesQueryOptions,
+    candidatesQueryOptions: externalQueries.inatCandidates,
   });
 }
 

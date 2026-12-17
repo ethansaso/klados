@@ -16,7 +16,7 @@ import { NewPasswordFields } from "../../components/inputs/NewPasswordFields";
 import { RouterRadixLink } from "../../components/RouterRadixLink";
 import { authClient } from "../../lib/auth/authClient";
 import { newPasswordSchema } from "../../lib/auth/validation";
-import { meQueryOptions } from "../../lib/queries/users";
+import { userQueries } from "../../lib/queries/userQueries";
 import { routeSeo } from "../../lib/utils/head/routeSeo";
 import { toast } from "../../lib/utils/toast";
 
@@ -97,7 +97,7 @@ function ResetPasswordForm({ token }: { token: string }) {
     }
 
     // A reset revokes every session, which may include this browser's.
-    await queryClient.refetchQueries({ queryKey: meQueryOptions().queryKey });
+    await queryClient.refetchQueries({ queryKey: userQueries.me().queryKey });
     toast({
       variant: "success",
       description: "Password updated. Sign in with your new password.",

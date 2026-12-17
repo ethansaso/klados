@@ -13,7 +13,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { inatPhotoToUploadItem } from "../../../-external/inat";
 import type { MediaDTO } from "../../../../../../lib/domain/media/types";
-import { inatTaxonImportQueryOptions } from "../../../../../../lib/queries/externalTaxa";
+import { externalQueries } from "../../../../../../lib/queries/externalQueries";
+import { mediaQueries } from "../../../../../../lib/queries/mediaQueries";
 import { uploadMediaFn } from "../../../../../../lib/server-fns/media/uploadMediaFn";
 
 type Props = {
@@ -38,7 +39,7 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
       data,
       isPending: loading,
       error: fetchError,
-    } = useQuery(inatTaxonImportQueryOptions(inatId));
+    } = useQuery(externalQueries.inatTaxonImport(inatId));
     const allMedia = data?.photos ?? null;
     const allIds = allMedia?.map((_, idx) => idx) ?? [];
     const selectedIds = allIds.filter((idx) => !deselectedIds.has(idx));
@@ -69,7 +70,7 @@ const InatPhotoSelectModal = NiceModal.create<Props>(
           data: { items: selectedMedia.map(inatPhotoToUploadItem) },
         });
         onConfirm(uploaded.map((u) => u.media));
-        qc.invalidateQueries({ queryKey: ["media"] });
+        qc.invalidateQueries({ queryKey: mediaQueries.keyAll() });
         handleExit();
       } catch (e) {
         setUploadError(e instanceof Error ? e.message : "Upload failed.");

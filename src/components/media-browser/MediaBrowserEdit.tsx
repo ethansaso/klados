@@ -6,6 +6,7 @@ import type React from "react";
 import { FormProvider, type SubmitHandler, useForm } from "react-hook-form";
 import { MediaImage } from "../MediaImage";
 import type { MediaDTO } from "../../lib/domain/media/types";
+import { mediaQueries } from "../../lib/queries/mediaQueries";
 import { updateMediaFn } from "../../lib/server-fns/media/updateMediaFn";
 import SurfaceDialog from "../dialogs/SurfaceDialog";
 import {
@@ -56,7 +57,7 @@ export const MediaBrowserEdit: React.FC<Props> = ({
       });
     },
     onSuccess: (updated) => {
-      qc.invalidateQueries({ queryKey: ["media"] });
+      qc.invalidateQueries({ queryKey: mediaQueries.keyAll() });
       onSaved(updated);
     },
   });

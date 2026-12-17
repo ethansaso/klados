@@ -5,10 +5,7 @@ import { PiPencil } from "react-icons/pi";
 import { RoleBadge } from "../../../../components/UserBadge";
 import { generateLoginRedirectFromLocation } from "../../../../lib/auth/utils";
 import type { UserDTO } from "../../../../lib/domain/users/types";
-import {
-  meQueryOptions,
-  userQueryOptions,
-} from "../../../../lib/queries/users";
+import { userQueries } from "../../../../lib/queries/userQueries";
 import { getAvatarUrl } from "../../../../lib/storage/getAvatarUrl";
 import { getInitials } from "../../../../lib/utils/formatting/getInitials";
 import { routeSeo } from "../../../../lib/utils/head/routeSeo";
@@ -18,7 +15,7 @@ export const Route = createFileRoute("/_app/users/$username/")({
     let effectiveUsername = params.username;
     let isMe = false;
 
-    const me = await context.queryClient.query(meQueryOptions());
+    const me = await context.queryClient.query(userQueries.me());
     if (params.username === "me") {
       if (!me) {
         throw generateLoginRedirectFromLocation(location);
@@ -29,7 +26,7 @@ export const Route = createFileRoute("/_app/users/$username/")({
     if (me?.username === effectiveUsername) isMe = true;
 
     const user = await context.queryClient.query({
-      ...userQueryOptions(effectiveUsername),
+      ...userQueries.detail(effectiveUsername),
       staleTime: "static",
     });
 
@@ -55,7 +52,9 @@ function preferredDisplay(u: UserDTO) {
 function UserProfilePage() {
   const { effectiveUsername, isMe } = Route.useLoaderData();
   const navigate = Route.useNavigate();
-  const { data: user } = useSuspenseQuery(userQueryOptions(effectiveUsername));
+  const { data: user } = useSuspenseQuery(
+    userQueries.detail(effectiveUsername),
+  );
 
   const joined = new Date(user.createdAt).toLocaleDateString();
 

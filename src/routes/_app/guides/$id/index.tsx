@@ -6,7 +6,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ReactFlowProvider } from "@xyflow/react";
 import z from "zod";
 import { GuideViewerCanvas } from "../../../../components/react-flow-guides/GuideViewerCanvas";
-import { guideQueryOptions } from "../../../../lib/queries/guides";
+import { guideQueries } from "../../../../lib/queries/guideQueries";
 import { routeSeo } from "../../../../lib/utils/head/routeSeo";
 
 const ParamsSchema = z.object({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_app/guides/$id/")({
     const { id } = params;
 
     const guide = await context.queryClient.query({
-      ...guideQueryOptions(id),
+      ...guideQueries.detail(id),
       staleTime: "static",
     });
 
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_app/guides/$id/")({
 
 function RouteComponent() {
   const { id } = Route.useLoaderData();
-  const { data: guide } = useSuspenseQuery(guideQueryOptions(id));
+  const { data: guide } = useSuspenseQuery(guideQueries.detail(id));
 
   return (
     <Flex direction="column" flexGrow="1">
