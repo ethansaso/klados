@@ -11,10 +11,7 @@ import { DebouncedTextField } from "../../../../components/inputs/DebouncedTextF
 import { PaginationFooter } from "../../../../components/PaginationFooter";
 import { roleHasCuratorRights } from "../../../../lib/auth/utils";
 import type { ModifierDTO } from "../../../../lib/domain/modifiers/types";
-import {
-  modifierGroupQueryOptions,
-  modifiersQueryOptions,
-} from "../../../../lib/queries/modifiers";
+import { modifierQueries } from "../../../../lib/queries/modifierQueries";
 import { deleteModifierFn } from "../../../../lib/server-fns/modifiers/deleteModifierFn";
 import { deleteModifierGroupFn } from "../../../../lib/server-fns/modifiers/deleteModifierGroupFn";
 import { toast } from "../../../../lib/utils/toast";
@@ -50,11 +47,11 @@ export const Route = createFileRoute("/_app/glossary/modifiers/$id")({
     const { id } = params;
     await Promise.all([
       context.queryClient.query({
-        ...modifierGroupQueryOptions(id),
+        ...modifierQueries.groupDetail(id),
         staleTime: "static",
       }),
       context.queryClient.query({
-        ...modifiersQueryOptions(id, page, PAGE_SIZE, { q: q || undefined }),
+        ...modifierQueries.list(id, page, PAGE_SIZE, { q: q || undefined }),
         staleTime: "static",
       }),
     ]);
@@ -72,14 +69,14 @@ function RouteComponent() {
   const serverDeleteGroup = useServerFn(deleteModifierGroupFn);
 
   const { data: modifierGroup } = useSuspenseQuery(
-    modifierGroupQueryOptions(id),
+    modifierQueries.groupDetail(id),
   );
   const { data: modifiersPage } = useSuspenseQuery(
-    modifiersQueryOptions(id, page, PAGE_SIZE, { q: q || undefined }),
+    modifierQueries.list(id, page, PAGE_SIZE, { q: q || undefined }),
   );
 
   const invalidateModifiers = () =>
-    qc.invalidateQueries({ queryKey: ["modifiers"] });
+    qc.invalidateQueries({ queryKey: modifierQueries.keyAll() });
 
   // A new query invalidates the current page number along with the results.
   // Merge into the search, so the sidebar's own params survive.
@@ -104,9 +101,10 @@ function RouteComponent() {
             search,
           });
           qc.removeQueries({
-            queryKey: modifierGroupQueryOptions(modifierGroup.id).queryKey,
+            queryKey: modifierQueries.groupDetail(modifierGroup.id).queryKey,
           });
-          qc.invalidateQueries({ queryKey: ["modifierGroups"] });
+          // Its modifiers go with it
+          qc.invalidateQueries({ queryKey: modifierQueries.keyAll() });
           toast({
             variant: "success",
             description: `Modifier group "${modifierGroup.label}" deleted successfully.`,
@@ -128,7 +126,10 @@ function RouteComponent() {
       onConfirm: async () => {
         try {
           await serverDeleteModifier({ data: { id: modifier.id } });
-          qc.invalidateQueries({ queryKey: ["modifiers"] });
+          qc.removeQueries({
+            queryKey: modifierQueries.keyAllFor(modifier.id),
+          });
+          invalidateModifiers();
           toast({
             variant: "success",
             description: `Modifier "${modifier.label}" deleted successfully.`,

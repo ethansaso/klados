@@ -4,7 +4,7 @@ import { a11yProps } from "../../../../components/inputs/ConditionalAlert";
 import { SelectCombobox } from "../../../../components/inputs/combobox/SelectCombobox";
 import type { ComboboxOption } from "../../../../components/inputs/combobox/types";
 import type { LeanTaxonDTO } from "../../../../lib/domain/taxa/types";
-import { taxonQueries } from "../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../lib/queries/taxonQueries";
 import { formatTaxonName } from "../../../../lib/utils/formatting/formatTaxonName";
 
 type TaxonOption = ComboboxOption & { taxon: LeanTaxonDTO };

@@ -18,6 +18,7 @@ import {
   type CreateCharacterInput,
   createCharacterSchema,
 } from "../../../../../lib/domain/characters/validation";
+import { characterQueries } from "../../../../../lib/queries/characterQueries";
 import { createCharacterFn } from "../../../../../lib/server-fns/characters/createCharacterFn";
 import { getErrorMessage } from "../../../../../lib/utils/getErrorMessage";
 import { toast } from "../../../../../lib/utils/toast";
@@ -60,8 +61,7 @@ export const AddCharacterModal = NiceModal.create(({ initialLabel }: Props) => {
     try {
       const newCharacter = await serverCreate({ data });
 
-      qc.invalidateQueries({ queryKey: ["characters"] });
-      qc.invalidateQueries({ queryKey: ["unitFamilies"] });
+      qc.invalidateQueries({ queryKey: characterQueries.keyAll() });
 
       toast({
         variant: "success",

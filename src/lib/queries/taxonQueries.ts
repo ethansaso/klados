@@ -72,7 +72,7 @@ export const taxonQueries = {
       queryFn: () => listTaxonEditsAdminFn({ data: { page, pageSize } }),
     }),
 
-  /** Labels for the taxa filter's character chips. */
+  /** Bespoke labels for the taxa filter's character chips. */
   filterChips: (tokens: TaxonFilterToken[]) =>
     queryOptions({
       queryKey: [...taxonQueries.keyAll(), "filterChips", tokens] as const,

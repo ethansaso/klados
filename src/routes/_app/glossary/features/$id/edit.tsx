@@ -40,11 +40,8 @@ import {
 } from "../../../../../components/inputs/ConditionalAlert";
 import type { FeatureDetailDTO } from "../../../../../lib/domain/features/types";
 import type { MediaDTO } from "../../../../../lib/domain/media/types";
-import { charactersQueryOptions } from "../../../../../lib/queries/characters";
-import {
-  featureQueryOptions,
-  featuresQueryOptions,
-} from "../../../../../lib/queries/features";
+import { characterQueries } from "../../../../../lib/queries/characterQueries";
+import { featureQueries } from "../../../../../lib/queries/featureQueries";
 import { updateFeatureFn } from "../../../../../lib/server-fns/features/updateFeatureFn";
 import { toast } from "../../../../../lib/utils/toast";
 
@@ -54,7 +51,7 @@ export const Route = createFileRoute("/_app/glossary/features/$id/edit")({
 
 function RouteComponent() {
   const { id } = Route.useParams();
-  const { data: feature } = useSuspenseQuery(featureQueryOptions(id));
+  const { data: feature } = useSuspenseQuery(featureQueries.detail(id));
 
   return <FeatureEditingLayout feature={feature} />;
 }
@@ -110,7 +107,7 @@ function FeatureEditingLayout({ feature }: { feature: FeatureDetailDTO }) {
   const mutation = useMutation({
     mutationFn: serverUpdate,
     onSuccess: async (res) => {
-      await qc.invalidateQueries({ queryKey: ["features"] });
+      await qc.invalidateQueries({ queryKey: featureQueries.keyAll() });
 
       toast({
         variant: "success",
@@ -143,7 +140,7 @@ function FeatureEditingLayout({ feature }: { feature: FeatureDetailDTO }) {
 
   // ── Parent feature search ───────────────────────────────────────────────
   const { data: parentRes, isFetching: parentLoading } = useQuery(
-    featuresQueryOptions(1, 20, {
+    featureQueries.list(1, 20, {
       q: parentQuery,
     }),
   );
@@ -160,7 +157,7 @@ function FeatureEditingLayout({ feature }: { feature: FeatureDetailDTO }) {
 
   // ── Character search ───────────────────────────────────────────────
   const { data: characterRes, isFetching: characterLoading } = useQuery(
-    charactersQueryOptions(1, 20, { q: characterQuery }),
+    characterQueries.list(1, 20, { q: characterQuery }),
   );
   const linkedIds = useMemo(
     () => new Set(characters.map((c) => c.id)),

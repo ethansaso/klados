@@ -10,7 +10,7 @@ import { FeatureSemanticsIcon } from "../../../../components/icons/modular/Featu
 import { PaginationFooter } from "../../../../components/PaginationFooter";
 import { DebouncedTextField } from "../../../../components/inputs/DebouncedTextField";
 import { useRoutedPaginatedSearch } from "../../../../lib/hooks/useRoutedPaginatedSearch";
-import { featuresQueryOptions } from "../../../../lib/queries/features";
+import { featureQueries } from "../../../../lib/queries/featureQueries";
 import { routeSeo } from "../../../../lib/utils/head/routeSeo";
 import { SearchWithQuerySchema } from "../../../../lib/validation/search";
 import { AddFeatureModal } from "./-AddFeatureModal";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_app/glossary/features")({
   }),
   loader: async ({ context, deps: { page, pageSize, q } }) => {
     await context.queryClient.query({
-      ...featuresQueryOptions(page, pageSize, { q }),
+      ...featureQueries.list(page, pageSize, { q }),
       staleTime: "static",
     });
   },
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_app/glossary/features")({
 function RouteComponent() {
   const { search, setQ, next, prev } = useRoutedPaginatedSearch();
   const { data: paginatedResult } = useSuspenseQuery(
-    featuresQueryOptions(search.page, search.pageSize, {
+    featureQueries.list(search.page, search.pageSize, {
       q: search.q,
     }),
   );

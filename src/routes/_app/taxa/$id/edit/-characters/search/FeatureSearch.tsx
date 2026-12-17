@@ -1,10 +1,10 @@
 import { Box } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { InputCombobox } from "../../../../../../../components/inputs/combobox/InputCombobox";
 import type { ComboboxOption } from "../../../../../../../components/inputs/combobox/types";
 import type { FeatureSuggestion } from "../../../../../../../lib/domain/suggestions/types";
-import { featureSuggestionsQueryOptions } from "../../../../../../../lib/queries/suggestions";
+import { featureQueries } from "../../../../../../../lib/queries/featureQueries";
 
 export type FeatureOption = ComboboxOption &
   Pick<FeatureSuggestion, "id" | "parentId" | "semantics">;
@@ -22,7 +22,11 @@ export const FeatureSearch = ({
 }: FeatureSearchProps) => {
   const [searchQ, setSearchQ] = React.useState("");
 
-  const { data, isLoading } = useQuery(featureSuggestionsQueryOptions(searchQ));
+  const { data, isLoading } = useQuery({
+    ...featureQueries.suggestions(searchQ),
+    enabled: searchQ.trim().length > 0,
+    placeholderData: searchQ.trim() ? keepPreviousData : undefined,
+  });
   const options: FeatureOption[] = (data ?? []).map((f) => ({
     id: f.id,
     label: f.label,

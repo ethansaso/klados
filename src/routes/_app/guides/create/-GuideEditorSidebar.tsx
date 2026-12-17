@@ -30,7 +30,7 @@ import {
   type KeyGenerationInput,
   KeyGenerationInputSchema,
 } from "../../../../keygen/ioTypes";
-import { taxonQueries } from "../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../lib/queries/taxonQueries";
 import { generateGuideFn } from "../../../../lib/server-fns/guides/generateGuideFn";
 import { saveGuideFn } from "../../../../lib/server-fns/guides/saveGuideFn";
 import { capitalizeFirstLetter } from "../../../../lib/utils/formatting/casing";

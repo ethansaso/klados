@@ -15,7 +15,7 @@ import { TaxonName } from "../../../../components/TaxonName";
 import { supportsLookalikes } from "../../../../lib/domain/lookalikes/util";
 import type { FeatureStateDTO } from "../../../../lib/domain/states/types";
 import type { TaxonDetailDTO } from "../../../../lib/domain/taxa/types";
-import { taxonQueries } from "../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../lib/queries/taxonQueries";
 import { getMediaUrl } from "../../../../lib/storage/getMediaUrl";
 import { capitalizeFirstLetter } from "../../../../lib/utils/formatting/casing";
 import { formatPublicationUsage } from "../../../../lib/utils/formatting/formatPublication";

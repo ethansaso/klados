@@ -10,7 +10,7 @@ import type {
   TaxonEditLogDTO,
 } from "../../../lib/domain/taxon-edits/types";
 import { useRoutedPaginatedSearch } from "../../../lib/hooks/useRoutedPaginatedSearch";
-import { taxonQueries } from "../../../lib/queries/taxa";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { capitalizeFirstLetter } from "../../../lib/utils/formatting/casing";
 import { taxonParams } from "../../../lib/utils/formatting/taxonUrl";
 import { SearchSchema } from "../../../lib/validation/search";

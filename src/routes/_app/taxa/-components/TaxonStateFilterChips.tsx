@@ -4,7 +4,7 @@ import { PiExclamationMark, PiX } from "react-icons/pi";
 import { ResponsiveTooltip } from "../../../../components/ResponsiveTooltip";
 import type { TaxonFilterToken } from "../../../../lib/domain/taxa/search";
 import { filterTokenKey } from "../../../../lib/domain/taxa/utils";
-import { taxonQueries } from "../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../lib/queries/taxonQueries";
 import { assumedFeatureNote } from "./TaxonStateFilter";
 import "./TaxonStateFilterChips.css";
 

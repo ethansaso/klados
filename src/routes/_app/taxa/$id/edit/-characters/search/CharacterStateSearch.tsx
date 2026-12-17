@@ -1,11 +1,11 @@
 import { Badge, Box, Button, Flex, Link, Text } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { InputCombobox } from "../../../../../../../components/inputs/combobox/InputCombobox";
 import type { ComboboxOption } from "../../../../../../../components/inputs/combobox/types";
 import { ColorBubble } from "../../../../../../../components/state-formatting/helpers/ColorBubble";
 import type { TraitSuggestion } from "../../../../../../../lib/domain/suggestions/types";
-import { characterStateSuggestionsQueryOptions } from "../../../../../../../lib/queries/suggestions";
+import { traitQueries } from "../../../../../../../lib/queries/traitQueries";
 import "./CharacterStateSearch.css";
 
 type FeatureStateSearchProps = {
@@ -44,9 +44,13 @@ export function CharacterStateSearch({
   inputId,
 }: FeatureStateSearchProps) {
   const [q, setQ] = useState("");
-  const { data, isFetching } = useQuery(
-    characterStateSuggestionsQueryOptions(featureId, q.trim()),
-  );
+  const trimmed = q.trim();
+  const { data, isFetching } = useQuery({
+    ...traitQueries.suggestions(featureId, trimmed),
+    enabled: trimmed.length > 0,
+    // Keep matches up while typing, but not once the box is cleared
+    placeholderData: trimmed ? keepPreviousData : undefined,
+  });
   const options: SuggestionOption[] = (data ?? []).map((suggestion) => ({
     id: suggestionKey(suggestion),
     label: suggestionLabel(suggestion),

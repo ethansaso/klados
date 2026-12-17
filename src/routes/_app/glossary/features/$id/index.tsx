@@ -17,7 +17,7 @@ import { CuratorOnly } from "../../../../../components/CuratorOnly";
 import { MediaImage } from "../../../../../components/MediaImage";
 import { ConfirmDeleteModal } from "../../../../../components/dialogs/ConfirmDeleteModal";
 import { FeatureSemanticsIcon } from "../../../../../components/icons/modular/FeatureSemanticsIcon";
-import { featureQueryOptions } from "../../../../../lib/queries/features";
+import { featureQueries } from "../../../../../lib/queries/featureQueries";
 import { deleteFeatureFn } from "../../../../../lib/server-fns/features/deleteFeatureFn";
 import { toast } from "../../../../../lib/utils/toast";
 import { SEMANTICS_OPTIONS } from "../-SemanticsField";
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_app/glossary/features/$id/")({
 
 function RouteComponent() {
   const { id } = Route.useParams();
-  const { data: feature } = useSuspenseQuery(featureQueryOptions(id));
+  const { data: feature } = useSuspenseQuery(featureQueries.detail(id));
   const search = Route.useSearch();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -47,9 +47,9 @@ function RouteComponent() {
             search,
           });
           qc.removeQueries({
-            queryKey: featureQueryOptions(feature.id).queryKey,
+            queryKey: featureQueries.keyAllFor(feature.id),
           });
-          qc.invalidateQueries({ queryKey: ["features"] });
+          qc.invalidateQueries({ queryKey: featureQueries.keyAll() });
           toast({
             variant: "success",
             description: `Feature "${feature.label}" deleted successfully.`,

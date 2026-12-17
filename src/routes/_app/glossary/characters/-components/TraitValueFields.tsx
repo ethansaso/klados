@@ -15,7 +15,7 @@ import {
 } from "../../../../../components/inputs/ConditionalAlert";
 import { ColorBubble } from "../../../../../components/state-formatting/helpers/ColorBubble";
 import type { MediaDTO } from "../../../../../lib/domain/media/types";
-import { synonymCandidatesQueryOptions } from "../../../../../lib/queries/traits";
+import { traitQueries } from "../../../../../lib/queries/traitQueries";
 import {
   trimmed,
   trimmedNonEmpty,
@@ -94,7 +94,7 @@ export function TraitValueFields({
   );
 
   const { data: candidates, isFetching: candidatesLoading } = useQuery(
-    synonymCandidatesQueryOptions(characterId, synonymQuery, {
+    traitQueries.synonymCandidates(characterId, synonymQuery, {
       excludeTraitId,
       limit: SYNONYM_CANDIDATE_LIMIT,
     }),

@@ -19,7 +19,7 @@ import type {
   LookalikeComparisonPresence,
 } from "../../lib/domain/lookalikes/types";
 import type { TaxonDTO } from "../../lib/domain/taxa/types";
-import { taxonQueries } from "../../lib/queries/taxa";
+import { taxonQueries } from "../../lib/queries/taxonQueries";
 import { formatTaxonName } from "../../lib/utils/formatting/formatTaxonName";
 import { MediaImage } from "../MediaImage";
 import { TaxonName } from "../TaxonName";

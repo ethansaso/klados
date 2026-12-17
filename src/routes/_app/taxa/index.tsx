@@ -22,7 +22,7 @@ import {
   type TaxonSearchParams,
   TaxonSearchSchema,
 } from "../../../lib/domain/taxa/search";
-import { taxonQueries } from "../../../lib/queries/taxa";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { routeSeo } from "../../../lib/utils/head/routeSeo";
 import { TaxonFilters } from "./-components/TaxonFilters";
 import { TaxonGrid } from "./-components/TaxonGrid";

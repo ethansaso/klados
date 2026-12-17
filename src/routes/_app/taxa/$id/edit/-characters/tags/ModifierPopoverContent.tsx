@@ -8,7 +8,7 @@ import {
   Separator,
   Text,
 } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   useEffect,
   useId,
@@ -19,7 +19,7 @@ import {
 } from "react";
 import { PiPlus, PiX } from "react-icons/pi";
 import { DebouncedTextField } from "../../../../../../../components/inputs/DebouncedTextField";
-import { modifierSuggestionsQueryOptions } from "../../../../../../../lib/queries/suggestions";
+import { modifierQueries } from "../../../../../../../lib/queries/modifierQueries";
 import type { ModifierTokenFormValue } from "../validation";
 import { ModifierLayoutRow } from "./ModifierLayoutRow";
 
@@ -42,9 +42,11 @@ export function ModifierPopoverContent({
   // Incrementing this key remounts DebouncedTextField, resetting its input.
   const [inputKey, setInputKey] = useState(0);
 
-  const { data: suggestions = [], isFetching } = useQuery(
-    modifierSuggestionsQueryOptions(q),
-  );
+  const { data: suggestions = [], isFetching } = useQuery({
+    ...modifierQueries.suggestions(q),
+    // The list stays up (and keyboard-navigable) while a search loads
+    placeholderData: keepPreviousData,
+  });
 
   // Map to ModifierTokenFormValue shape and filter out already-applied IDs.
   const usedIds = new Set(modifiers.map((m) => m.id));

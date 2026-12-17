@@ -20,6 +20,7 @@ import {
   type CreateModifierGroupInput,
   createModifierGroupSchema,
 } from "../../../../lib/domain/modifiers/validation";
+import { modifierQueries } from "../../../../lib/queries/modifierQueries";
 import { createModifierGroupFn } from "../../../../lib/server-fns/modifiers/createModifierGroupFn";
 import { getErrorMessage } from "../../../../lib/utils/getErrorMessage";
 import { toast } from "../../../../lib/utils/toast";
@@ -62,7 +63,7 @@ export const AddModifierGroupModal = NiceModal.create(
           },
         });
 
-        qc.invalidateQueries({ queryKey: ["modifierGroups"] });
+        qc.invalidateQueries({ queryKey: modifierQueries.keyGroups() });
         toast({
           variant: "success",
           description: `Modifier group "${label}" created successfully.`,

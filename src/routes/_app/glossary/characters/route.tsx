@@ -11,7 +11,7 @@ import { TiOutline } from "../../../../components/icons/individual/TiOutline";
 import { CharacterIcon } from "../../../../components/icons/modular/CharacterIcon";
 import { DebouncedTextField } from "../../../../components/inputs/DebouncedTextField";
 import { useRoutedPaginatedSearch } from "../../../../lib/hooks/useRoutedPaginatedSearch";
-import { charactersQueryOptions } from "../../../../lib/queries/characters";
+import { characterQueries } from "../../../../lib/queries/characterQueries";
 import { routeSeo } from "../../../../lib/utils/head/routeSeo";
 import { SearchWithQuerySchema } from "../../../../lib/validation/search";
 import { AddCharacterModal } from "./-modal/AddCharacterModal";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_app/glossary/characters")({
   }),
   loader: async ({ context, deps: { page, pageSize, q } }) => {
     await context.queryClient.query({
-      ...charactersQueryOptions(page, pageSize, { q }),
+      ...characterQueries.list(page, pageSize, { q }),
       staleTime: "static",
     });
   },
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_app/glossary/characters")({
 function RouteComponent() {
   const { search, setQ, next, prev } = useRoutedPaginatedSearch();
   const { data: paginatedResult } = useSuspenseQuery(
-    charactersQueryOptions(search.page, search.pageSize, {
+    characterQueries.list(search.page, search.pageSize, {
       q: search.q,
     }),
   );

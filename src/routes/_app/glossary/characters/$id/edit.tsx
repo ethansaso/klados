@@ -37,7 +37,7 @@ import {
   type UpdateCharacterInput,
 } from "../../../../../lib/domain/characters/validation";
 import type { MediaDTO } from "../../../../../lib/domain/media/types";
-import { characterQueryOptions } from "../../../../../lib/queries/characters";
+import { characterQueries } from "../../../../../lib/queries/characterQueries";
 import { updateCharacterFn } from "../../../../../lib/server-fns/characters/updateCharacterFn";
 import { capitalizeFirstLetter } from "../../../../../lib/utils/formatting/casing";
 import { toast } from "../../../../../lib/utils/toast";
@@ -53,7 +53,7 @@ export const Route = createFileRoute("/_app/glossary/characters/$id/edit")({
 
 function RouteComponent() {
   const { id } = Route.useParams();
-  const { data: character } = useSuspenseQuery(characterQueryOptions(id));
+  const { data: character } = useSuspenseQuery(characterQueries.detail(id));
   const serverUpdate = useServerFn(updateCharacterFn);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -95,7 +95,7 @@ function RouteComponent() {
     mutationFn: serverUpdate,
     onSuccess: async (res) => {
       if (!res) return;
-      await qc.invalidateQueries({ queryKey: ["characters"] });
+      await qc.invalidateQueries({ queryKey: characterQueries.keyAll() });
 
       toast({
         variant: "success",

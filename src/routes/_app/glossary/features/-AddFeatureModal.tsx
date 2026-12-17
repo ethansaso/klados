@@ -19,7 +19,7 @@ import {
   a11yProps,
   ConditionalAlert,
 } from "../../../../components/inputs/ConditionalAlert";
-import { featuresQueryOptions } from "../../../../lib/queries/features";
+import { featureQueries } from "../../../../lib/queries/featureQueries";
 import { createFeatureFn } from "../../../../lib/server-fns/features/createFeatureFn";
 import { getErrorMessage } from "../../../../lib/utils/getErrorMessage";
 import { toast } from "../../../../lib/utils/toast";
@@ -61,7 +61,7 @@ export const AddFeatureModal = NiceModal.create(({ initialLabel }: Props) => {
 
   const [parentQuery, setParentQuery] = useState("");
   const { data: parentRes, isFetching: parentLoading } = useQuery(
-    featuresQueryOptions(1, 20, { q: parentQuery }),
+    featureQueries.list(1, 20, { q: parentQuery }),
   );
   const parentOptions: (ComboboxOption & { id: number })[] = useMemo(
     () =>
@@ -91,7 +91,7 @@ export const AddFeatureModal = NiceModal.create(({ initialLabel }: Props) => {
         },
       });
 
-      qc.invalidateQueries({ queryKey: ["features"] });
+      qc.invalidateQueries({ queryKey: featureQueries.keyAll() });
       toast({
         variant: "success",
         description: `Feature "${label}" created successfully.`,

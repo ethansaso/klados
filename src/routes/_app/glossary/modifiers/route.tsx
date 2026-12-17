@@ -9,7 +9,7 @@ import { CuratorOnly } from "../../../../components/CuratorOnly";
 import { PaginationFooter } from "../../../../components/PaginationFooter";
 import { DebouncedTextField } from "../../../../components/inputs/DebouncedTextField";
 import { useRoutedPaginatedSearch } from "../../../../lib/hooks/useRoutedPaginatedSearch";
-import { modifierGroupsQueryOptions } from "../../../../lib/queries/modifiers";
+import { modifierQueries } from "../../../../lib/queries/modifierQueries";
 import { routeSeo } from "../../../../lib/utils/head/routeSeo";
 import { SearchWithQuerySchema } from "../../../../lib/validation/search";
 import { AddModifierGroupModal } from "./-AddModifierGroupModal";
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_app/glossary/modifiers")({
   }),
   loader: async ({ context, deps: { page, pageSize, q } }) => {
     await context.queryClient.query({
-      ...modifierGroupsQueryOptions(page, pageSize, { q }),
+      ...modifierQueries.groupList(page, pageSize, { q }),
       staleTime: "static",
     });
   },
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_app/glossary/modifiers")({
 function RouteComponent() {
   const { search, setQ, next, prev } = useRoutedPaginatedSearch();
   const { data: paginatedResult } = useSuspenseQuery(
-    modifierGroupsQueryOptions(search.page, search.pageSize, {
+    modifierQueries.groupList(search.page, search.pageSize, {
       q: search.q,
     }),
   );

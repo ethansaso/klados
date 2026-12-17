@@ -1,3 +1,4 @@
+import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getFeature } from "../../domain/features/service";
@@ -9,9 +10,13 @@ export const getFeatureFn = createServerFn({ method: "GET" })
       id: z.number().int().nonnegative(),
     }),
   )
-  .handler(async ({ data }): Promise<FeatureDetailDTO | null> => {
+  .handler(async ({ data }): Promise<FeatureDetailDTO> => {
     const { id } = data;
 
     const feature = await getFeature({ id });
+    if (!feature) {
+      throw notFound();
+    }
+
     return feature;
   });

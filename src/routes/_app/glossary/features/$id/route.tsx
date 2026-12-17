@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import z from "zod";
-import { featureQueryOptions } from "../../../../../lib/queries/features";
+import { featureQueries } from "../../../../../lib/queries/featureQueries";
 
 const ParamsSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/glossary/features/$id")({
   params: ParamsSchema,
   loader: async ({ context, params }) => {
     await context.queryClient.query({
-      ...featureQueryOptions(params.id),
+      ...featureQueries.detail(params.id),
       staleTime: "static",
     });
     return params;

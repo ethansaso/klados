@@ -30,7 +30,7 @@ import { ContentContainer } from "../../../../../components/ContentContainer";
 import { TaxonName } from "../../../../../components/TaxonName";
 import type { SourceDTO } from "../../../../../lib/domain/sources/types";
 import { setTaxonSourcesSchema } from "../../../../../lib/domain/taxon-sources/validation";
-import { taxonQueries } from "../../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../../lib/queries/taxonQueries";
 import { getTaxonCharacterStatesFn } from "../../../../../lib/server-fns/character-states/getTaxonCharacterStatesFn";
 import { deleteTaxonFn } from "../../../../../lib/server-fns/taxa/deleteTaxonFn";
 import { getTaxonFn } from "../../../../../lib/server-fns/taxa/getTaxonFn";

@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { PiBroom } from "react-icons/pi";
 import { sourcesQueryOptions } from "../../../lib/queries/sources";
-import { taxonQueries } from "../../../lib/queries/taxa";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { removeSourceUsagesAdminFn } from "../../../lib/server-fns/sources/removeSourceUsagesAdminFn";
 import { SearchSchema } from "../../../lib/validation/search";
 

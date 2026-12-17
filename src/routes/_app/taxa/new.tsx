@@ -42,7 +42,7 @@ import {
   inatCandidatesQueryOptions,
   inatTaxonImportQueryOptions,
 } from "../../../lib/queries/externalTaxa";
-import { taxonQueries } from "../../../lib/queries/taxa";
+import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { createTaxonDraftFn } from "../../../lib/server-fns/taxa/createTaxonDraftFn";
 import { formatTaxonName } from "../../../lib/utils/formatting/formatTaxonName";
 import { taxonParams } from "../../../lib/utils/formatting/taxonUrl";

@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Popover, Text } from "@radix-ui/themes";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { type PropsWithChildren, useState } from "react";
 import type { FeatureSemantics } from "../../../../../db/schema/schema";
 import { ResponsiveTooltip } from "../../../../components/ResponsiveTooltip";
@@ -8,10 +8,8 @@ import type { ComboboxOption } from "../../../../components/inputs/combobox/type
 import type { TraitSuggestion } from "../../../../lib/domain/suggestions/types";
 import type { TaxonFilterToken } from "../../../../lib/domain/taxa/search";
 import { filterTokenKey } from "../../../../lib/domain/taxa/utils";
-import {
-  characterStateFilterSuggestionsQueryOptions,
-  featureSuggestionsQueryOptions,
-} from "../../../../lib/queries/suggestions";
+import { featureQueries } from "../../../../lib/queries/featureQueries";
+import { traitQueries } from "../../../../lib/queries/traitQueries";
 
 const FEATURE_ID = "filter-feature";
 const STATE_ID = "filter-state";
@@ -41,15 +39,16 @@ export function TaxonStateFilterPopover({
   const [featureQ, setFeatureQ] = useState("");
   const [stateQ, setStateQ] = useState("");
 
-  const { data: featureData, isFetching: featuresLoading } = useQuery(
-    featureSuggestionsQueryOptions(featureQ),
-  );
-  const { data: suggestions, isFetching: statesLoading } = useQuery(
-    characterStateFilterSuggestionsQueryOptions({
-      q: stateQ,
-      featureId: feature?.id,
-    }),
-  );
+  const { data: featureData, isFetching: featuresLoading } = useQuery({
+    ...featureQueries.suggestions(featureQ),
+    enabled: featureQ.trim().length > 0,
+    placeholderData: featureQ.trim() ? keepPreviousData : undefined,
+  });
+  const { data: suggestions, isFetching: statesLoading } = useQuery({
+    ...traitQueries.filterSuggestions({ q: stateQ, featureId: feature?.id }),
+    enabled: stateQ.trim().length > 0,
+    placeholderData: stateQ.trim() ? keepPreviousData : undefined,
+  });
   const featureOptions: FeatureOption[] = (featureData ?? []).map((f) => ({
     id: f.id,
     label: f.label,

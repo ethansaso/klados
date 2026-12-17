@@ -8,7 +8,7 @@ import { LookalikeDialog } from "../../../../../components/dialogs/LookalikeDial
 import { LookalikePercentBadge } from "../../../../../components/LookalikeBadge";
 import { TaxonCard } from "../../../../../components/TaxonCard";
 import { TaxonName } from "../../../../../components/TaxonName";
-import { taxonQueries } from "../../../../../lib/queries/taxa";
+import { taxonQueries } from "../../../../../lib/queries/taxonQueries";
 import "./LookalikesList.css";
 
 interface LookalikesListProps {

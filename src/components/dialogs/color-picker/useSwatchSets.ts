@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import type { TraitValueDTO } from "../../../lib/domain/traits/types";
-import { traitValuesQueryOptions } from "../../../lib/queries/traits";
+import { traitQueries } from "../../../lib/queries/traitQueries";
 import type { ColorPick } from "./types";
 
 /** The list endpoint's largest page; a color's set is far smaller. */
@@ -23,7 +23,7 @@ export function useSwatchSets(
   ];
   const results = useQueries({
     queries: hexCodes.map((hexCode) =>
-      traitValuesQueryOptions(characterId, 1, SET_PAGE_SIZE, { hexCode }),
+      traitQueries.list(characterId, 1, SET_PAGE_SIZE, { hexCode }),
     ),
   });
   return new Map(
