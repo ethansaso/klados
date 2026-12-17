@@ -3,12 +3,12 @@ import { Button, Dialog, Flex } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { TaxonRank } from "../../../../../../../db/schema/schema";
+import type { ExternalCandidate } from "../../../../../../lib/external/types";
 import {
   type ExternalCandidatesQueryOptions,
   externalQueries,
 } from "../../../../../../lib/queries/externalQueries";
 import { ExternalResultSummary } from "../-ExternalResultSummary";
-import type { ExternalCandidate } from "../../../-external/types";
 
 type Props = {
   title: string;

@@ -5,15 +5,7 @@ import { listSourcesFn } from "../server-fns/sources/listSourcesFn";
 export const sourceQueries = {
   keyAll: () => ["sources"] as const,
 
-  list: ({
-    page,
-    pageSize,
-    filters,
-  }: {
-    page: number;
-    pageSize: number;
-    filters?: SourceFilters;
-  }) =>
+  list: (page: number, pageSize: number, filters?: SourceFilters) =>
     queryOptions({
       queryKey: [
         ...sourceQueries.keyAll(),

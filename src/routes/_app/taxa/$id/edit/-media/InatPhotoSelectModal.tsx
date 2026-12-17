@@ -11,8 +11,8 @@ import {
 } from "@radix-ui/themes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { inatPhotoToUploadItem } from "../../../-external/inat";
 import type { MediaDTO } from "../../../../../../lib/domain/media/types";
+import { inatPhotoToUploadItem } from "../../../../../../lib/external/inat";
 import { externalQueries } from "../../../../../../lib/queries/externalQueries";
 import { mediaQueries } from "../../../../../../lib/queries/mediaQueries";
 import { uploadMediaFn } from "../../../../../../lib/server-fns/media/uploadMediaFn";

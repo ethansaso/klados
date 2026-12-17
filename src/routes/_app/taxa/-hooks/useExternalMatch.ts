@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 import type { TaxonRank } from "../../../../../db/schema/schema";
+import type { ExternalCandidate } from "../../../../lib/external/types";
 import type { ExternalCandidatesQueryOptions } from "../../../../lib/queries/externalQueries";
 import { rankByLineage } from "../-external/rankByLineage";
-import type { ExternalCandidate } from "../-external/types";
 
 export type ExternalMatch = ReturnType<typeof useExternalMatch>;
 

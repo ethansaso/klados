@@ -1,10 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { TaxonRank } from "../../../db/schema/schema";
-import { searchGbifCandidates } from "../../routes/_app/taxa/-external/gbif";
-import {
-  fetchInatImport,
-  searchInatCandidates,
-} from "../../routes/_app/taxa/-external/inat";
+import { searchGbifCandidates } from "../external/gbif";
+import { fetchInatImport, searchInatCandidates } from "../external/inat";
 import { searchWikimediaPhotos } from "../external/wikimedia";
 
 type CandidateSource = "gbif" | "inat";

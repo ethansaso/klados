@@ -44,7 +44,7 @@ const SourcePickerModal = NiceModal.create<Props>(({ onConfirm }) => {
   const [selectedSource, setSelectedSource] = useState<SourceDTO | null>(null);
 
   const { data: searchResp, isFetching } = useQuery(
-    sourceQueries.list({ page: 1, pageSize: 10, filters: { q } }),
+    sourceQueries.list(1, 10, { q }),
   );
 
   const options = useMemo(

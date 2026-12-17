@@ -16,7 +16,7 @@ export const Route = createFileRoute("/admin/sources/")({
   }),
   loader: async ({ context, deps }) => {
     await context.queryClient.query({
-      ...sourceQueries.list(deps),
+      ...sourceQueries.list(deps.page, deps.pageSize),
       staleTime: "static",
     });
   },
@@ -27,7 +27,7 @@ function RouteComponent() {
   const { page, pageSize: pageSize } = Route.useSearch();
   const qc = useQueryClient();
   const { data: sources } = useSuspenseQuery(
-    sourceQueries.list({ page, pageSize }),
+    sourceQueries.list(page, pageSize),
   );
   const scrubSources = useServerFn(removeSourceUsagesAdminFn);
 

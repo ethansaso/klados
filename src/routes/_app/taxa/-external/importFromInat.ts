@@ -1,6 +1,9 @@
 import type { NameItem } from "../../../../lib/domain/taxon-names/validation";
 import { uploadMediaFn } from "../../../../lib/server-fns/media/uploadMediaFn";
-import { fetchInatImport, inatPhotoToUploadItem } from "./inat";
+import {
+  fetchInatImport,
+  inatPhotoToUploadItem,
+} from "../../../../lib/external/inat";
 
 export type InatImport = {
   names: NameItem[];

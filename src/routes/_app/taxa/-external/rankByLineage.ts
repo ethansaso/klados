@@ -1,4 +1,4 @@
-import type { ExternalCandidate } from "./types";
+import type { ExternalCandidate } from "../../../../lib/external/types";
 
 /** Stable-sorts matches sharing more of `lineage` first, separating homonyms. */
 export function rankByLineage(

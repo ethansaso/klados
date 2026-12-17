@@ -37,6 +37,7 @@ import {
   type CreateTaxonInput,
   createTaxonSchema,
 } from "../../../lib/domain/taxa/validation";
+import type { InatTaxonImport } from "../../../lib/external/inat";
 import { externalQueries } from "../../../lib/queries/externalQueries";
 import { taxonQueries } from "../../../lib/queries/taxonQueries";
 import { createTaxonDraftFn } from "../../../lib/server-fns/taxa/createTaxonDraftFn";
@@ -48,7 +49,6 @@ import { toast } from "../../../lib/utils/toast";
 import { selectInatPhotos } from "./$id/edit/-media/InatPhotoSelectModal";
 import { ExternalMatchRow } from "./-components/ExternalMatchRow";
 import { ParentTaxonCombobox } from "./-components/ParentTaxonCombobox";
-import type { InatTaxonImport } from "./-external/inat";
 import { useExternalMatch } from "./-hooks/useExternalMatch";
 
 const SUBMIT_LABELS = {

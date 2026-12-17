@@ -1,5 +1,5 @@
 import z from "zod";
-import type { TaxonRank } from "../../../../../db/schema/schema";
+import type { TaxonRank } from "../../../db/schema/schema";
 import type { ExternalCandidate } from "./types";
 
 export const INTERNAL_RANK_TO_GBIF_MAPPING: Record<TaxonRank, string | null> = {
